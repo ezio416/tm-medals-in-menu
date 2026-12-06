@@ -8,27 +8,20 @@ const float  MEDAL_PADDING          = 3.0f;
 const string PATCHED_DATA_ATTR_NAME = "patchedcustommedalinfo";
 const float  SKEW_ANGLE             = -0.21f;
 
-//rendering vars
-nvg::Font nvgFont;
-array<nvg::Texture@> nvgMedals;
-
-vec2 coords;
-vec2 coordsDelta;
-
-int fontSize;
-int fontSizeDelta;
-float textHeight;
-float textWidth;
-
-float medalSize;
-float medalPadding;
-float spacing;
-
-vec2 screenSize;
-
-//states of ML pages refresh
-bool campaignRefreshNeeded = true;
-bool totdRefreshNeeded = true;
+bool            campaignRefreshNeeded = true;
+vec2            coords;
+vec2            coordsDelta;
+int             fontSize;
+int             fontSizeDelta;
+float           medalPadding;
+float           medalSize;
+nvg::Font       nvgFont;
+nvg::Texture@[] nvgMedals;
+vec2            screenSize;
+float           spacing;
+float           textHeight;
+float           textWidth;
+bool            totdRefreshNeeded      = true;
 
 void Main(){
     //we start by patching the ML layers
