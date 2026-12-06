@@ -25,7 +25,7 @@ bool            totdRefreshNeeded      = true;
 
 void Main(){
     //we start by patching the ML layers
-    auto app = cast<CTrackMania@>(GetApp());
+    auto app = cast<CTrackMania>(GetApp());
     while(app.MenuManager is null
         || app.MenuManager.MenuCustom_CurrentManiaApp is null
         || app.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length <40)
@@ -70,7 +70,7 @@ void OnSettingsChanged(){
 
 void Render(){
     //most of the UI checks here come from NaNInf's ChampionMedals
-    auto app = cast<CTrackMania@>(GetApp());
+    auto app = cast<CTrackMania>(GetApp());
     if (app.Network.ClientManiaAppPlayground !is null //we are playing
         || app.MenuManager.MenuCustom_CurrentManiaApp is null //probably never null
         || (app.LoadProgress !is null && app.LoadProgress.State != NGameLoadProgress::EState::Disabled)) //loading in progress
@@ -110,27 +110,27 @@ void Render(){
         return;
 
     if(reportLayer !is null){
-        auto reportFrame = cast<CGameManialinkFrame@>(reportLayer.LocalPage.GetFirstChild("frame-report-system"));
+        auto reportFrame = cast<CGameManialinkFrame>(reportLayer.LocalPage.GetFirstChild("frame-report-system"));
         if(reportFrame !is null && reportFrame.Visible)
             return; //report dialog is open, so hide medals
     }
 
-    auto profileFrame = cast<CGameManialinkFrame@>(mainUILayer.LocalPage.GetFirstChild("frame-profile"));
+    auto profileFrame = cast<CGameManialinkFrame>(mainUILayer.LocalPage.GetFirstChild("frame-profile"));
     if(profileFrame !is null && profileFrame.Visible)
         return; //showing profile details, so hide medals
 
     // we don't display medals if track is locked
-    auto locked = cast<CGameManialinkQuad@>(mainUILayer.LocalPage.GetFirstChild("trackmania-map-rankings_quad-lock"));
+    auto locked = cast<CGameManialinkQuad>(mainUILayer.LocalPage.GetFirstChild("trackmania-map-rankings_quad-lock"));
     if(locked !is null && locked.Visible)
         return;
 
     //we check if the frame with player's time is visible (hidden if we're in records tab, etc...)
-    auto medalFrame = cast<CGameManialinkFrame@>(mainUILayer.LocalPage.GetFirstChild("trackmania-map-rankings_frame-medal"));
+    auto medalFrame = cast<CGameManialinkFrame>(mainUILayer.LocalPage.GetFirstChild("trackmania-map-rankings_frame-medal"));
     if(medalFrame is null || !medalFrame.Visible)
         return;
 
     //we get the frame where the ML page stored our info
-    auto mapRankingsFrame = cast<CGameManialinkFrame@>(mainUILayer.LocalPage.GetFirstChild("frame-map-rankings"));
+    auto mapRankingsFrame = cast<CGameManialinkFrame>(mainUILayer.LocalPage.GetFirstChild("frame-map-rankings"));
     if(mapRankingsFrame is null)
         return;
 
@@ -145,16 +145,16 @@ void Render(){
         trace("Rescaling lengths");
     }
 
-    string timeStr = cast<CGameManialinkLabel@>(medalFrame.GetFirstChild("trackmania-map-rankings_label-player-time")).Value;
+    string timeStr = cast<CGameManialinkLabel>(medalFrame.GetFirstChild("trackmania-map-rankings_label-player-time")).Value;
     //if no time is set, we draw a translucid background behind the medals for better reading
     bool noTime = timeStr == "";
 
     // setting next medal
     int nextMedal = -1; //-1 = unset, 0 = bronze, 1 = silver, 2 = gold, 3 = AT, 10 = all
-    auto nextMedalFrame = cast<CGameManialinkFrame@>(medalFrame.GetFirstChild("trackmania-map-rankings_frame-next-medal"));
+    auto nextMedalFrame = cast<CGameManialinkFrame>(medalFrame.GetFirstChild("trackmania-map-rankings_frame-next-medal"));
     if(!noTime){
         if(nextMedalFrame.Visible){
-            string img = cast<CGameManialinkQuad@>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl;
+            string img = cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl;
             string nextMedalString = img.SubStr(img.IndexOf("Medal_")+6,1);
             nextMedal = string("BSGN").IndexOf(nextMedalString); //fail proof, nothing will go wrong in a future update
         }
@@ -171,9 +171,9 @@ void Render(){
     if(nextMedal == 3){
         if(nextMedalForAuthor){
             nextMedalFrame.Visible = true;
-            //cast<CGameManialinkQuad@>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl = "file://Media/Manialinks/Nadeo/Trackmania/Menus/Medals/3_Medal_Nadeo_Small.dds";
-            cast<CGameManialinkQuad@>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl = "file://Media/Manialinks/Nadeo/Trackmania/Menus/Medals/Medal_Nadeo.dds";
-            cast<CGameManialinkLabel@>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_label-medal-time")).Value = FormatTime(infos[1]);
+            //cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl = "file://Media/Manialinks/Nadeo/Trackmania/Menus/Medals/3_Medal_Nadeo_Small.dds";
+            cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl = "file://Media/Manialinks/Nadeo/Trackmania/Menus/Medals/Medal_Nadeo.dds";
+            cast<CGameManialinkLabel>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_label-medal-time")).Value = FormatTime(infos[1]);
         } else
             nextMedalFrame.Visible = false;
     }
