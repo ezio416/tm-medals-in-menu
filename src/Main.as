@@ -69,68 +69,12 @@ void Main(){
 
 }
 
-void InitLengths(){
-    float w = Display::GetWidth();
-    float h = Display::GetHeight();
-    float xs = w/1920.0f;
-    float ys = h/1080.0f;
-    if(w/h < 16.0f/9.0f){
-        ys = xs;
-    }
-    else if(w/h > 16.0f/9.0f){
-        xs = ys;
-    }
-    vec2 scaling = vec2(xs,ys);
-    vec2 newCenter = vec2(w/2.0f,h/2.0f);
-
-    coords = ogCenterCoords*scaling + newCenter;
-    coordsDelta = ogCenterCoordsDelta*scaling + newCenter;
-    medalSize = ogMedalSize*xs;
-    medalPadding = ogMedalPadding*xs;
-
-    //text sizes
-    fontSize = int(ogFontSize*ys);
-    fontSizeDelta = int(ogFontSizeDelta*ys);
-    nvg::FontFace(nvgFont);
-    nvg::FontSize(fontSize);
-    textWidth = nvg::TextBounds("0:00.000").x;
-    textHeight = 0.72f*fontSize;
-    spacing = Math::Max(textHeight,medalSize)*1.1f;
-}
-
-//returns index of patch if success, -1 otherwise
-int PatchLayer(CGameUILayer@ uiLayer, const string &in mapInfoName){
-    //we check that the layer is not already patched
-    if(uiLayer.ManialinkPageUtf8.IndexOf(patchedDAName) != -1)
-        return -1;
-
-    //we patch the ML page to add our custom info as a data attribute of the frame_maprankings
-    //used to be TMNext_MapRankings::UpdateMapRanking
-    int index = uiLayer.ManialinkPageUtf8.IndexOf("Trackmania_MapRankings::UpdateMapRanking");
-    if(index == -1)
-        return -1;
-    uiLayer.ManialinkPageUtf8 =
-        uiLayer.ManialinkPageUtf8.SubStr(0, index)
-        + "_State.Controls.Frame_MapRankings.DataAttributeSet(\""+patchedDAName+
-        "\",\"\"^"+mapInfoName+".Uid^\",\"^"+mapInfoName+".AuthorTime^\",\"^"+
-        mapInfoName+".GoldTime^\",\"^"+mapInfoName+".SilverTime^\",\"^"+mapInfoName+".BronzeTime);\n"
-        + uiLayer.ManialinkPageUtf8.SubStr(index,uiLayer.ManialinkPageUtf8.Length-index);
-    return index;
-}
-
-int PatchTotdLayer(CGameUILayer@ uiLayer){
-    return PatchLayer(uiLayer,"_DailyMap.Map");
-}
-
-int PatchCampaignLayer(CGameUILayer@ uiLayer){
-    return PatchLayer(uiLayer,"MapData");
-}
-
-//Triggers refresh of the ML page. If we don't do this, the page only loads properly on the second render ILOVEMANIALINKPAGES
-void RefreshPage(CTrackMania@ app, CGameUILayer@ uiLayer){
-    MwFastBuffer<wstring> Data;
-    Data.Add("Router_EnteringRoute");
-    app.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(@uiLayer,"Router_AddPendingEvent",Data);
+void OnSettingsChanged(){
+    if(showAuthor && showGold && showSilver && showBronze && !hideIfNext)
+        UI::ShowNotification("Warning: Too many medals",
+        "Displaying 4 medals conflicts with \"Next Medal\" message.",
+        vec4(0.4f, 0.0f,0.0f, 1.0f),
+        2000);
 }
 
 void Render(){
@@ -263,12 +207,50 @@ void Render(){
 
 }
 
-string FormatTime(const string &in timeString){
-    return Time::Format(Text::ParseInt(timeString));
-}
+void DrawDelta(int time, int nextMedalTime){
+    int delta = time - nextMedalTime;
+    string str = "+" + Time::Format(delta);
 
-int UnFormatTime(const string &in formatedString){
-    return Time::ParseRelativeTime(formatedString);
+    nvg::BeginPath();
+    nvg::FontFace(nvgFont);
+    nvg::FontSize(fontSizeDelta);
+    nvg::Translate(coordsDelta);
+    nvg::SkewX(skewAngle);
+
+    if(shadows){
+        nvg::FillColor(vec4(vec3(), 1.0f));
+        nvg::FontBlur(1.0f);
+        nvg::Text(vec2(1.0f), str);
+    }
+
+    nvg::FillColor(vec4(vec3(), 0.8f));
+    nvg::FontBlur(0.0f);
+    nvg::Text(vec2(1.0f), str);
+
+    // color depending on score
+    vec4 color = vec4(0.85f, 0.03f, 0.18f, 1.0f);
+    if(deltaColor == DeltaColor::RedYellowGreen){
+        int orange = 500;
+        int green = 100;
+
+        if(relativeDeltaColor){
+            orange = (500*nextMedalTime)/45000;
+            green = (100*nextMedalTime)/45000;
+        }
+
+        if(delta <= orange && delta > green)
+            color = vec4(0.9f, 0.4f, 0.13f, 1.0f);
+        else if(delta <= green)
+            color = vec4(0.0f, 0.50f, 0.31f, 1.0f);
+    }
+    else if(deltaColor == DeltaColor::Black){
+        color = vec4(vec3(0.01f),1.0f);
+    }
+
+    nvg::FillColor(color);
+    nvg::FontBlur(0.0f);
+    nvg::Text(vec2(), str);
+    nvg::ClosePath();
 }
 
 //this part is inspired by Miss' LoadProgress and NaNInf's ChampionMedals
@@ -326,57 +308,74 @@ void DrawMedal(const string &in str, nvg::Texture@ medal, int medalIndex = 0, bo
     nvg::ResetTransform();
 }
 
-void DrawDelta(int time, int nextMedalTime){
-    int delta = time - nextMedalTime;
-    string str = "+" + Time::Format(delta);
-
-    nvg::BeginPath();
-    nvg::FontFace(nvgFont);
-    nvg::FontSize(fontSizeDelta);
-    nvg::Translate(coordsDelta);
-    nvg::SkewX(skewAngle);
-
-    if(shadows){
-        nvg::FillColor(vec4(vec3(), 1.0f));
-        nvg::FontBlur(1.0f);
-        nvg::Text(vec2(1.0f), str);
-    }
-
-    nvg::FillColor(vec4(vec3(), 0.8f));
-    nvg::FontBlur(0.0f);
-    nvg::Text(vec2(1.0f), str);
-
-    // color depending on score
-    vec4 color = vec4(0.85f, 0.03f, 0.18f, 1.0f);
-    if(deltaColor == DeltaColor::RedYellowGreen){
-        int orange = 500;
-        int green = 100;
-
-        if(relativeDeltaColor){
-            orange = (500*nextMedalTime)/45000;
-            green = (100*nextMedalTime)/45000;
-        }
-
-        if(delta <= orange && delta > green)
-            color = vec4(0.9f, 0.4f, 0.13f, 1.0f);
-        else if(delta <= green)
-            color = vec4(0.0f, 0.50f, 0.31f, 1.0f);
-    }
-    else if(deltaColor == DeltaColor::Black){
-        color = vec4(vec3(0.01f),1.0f);
-    }
-
-    nvg::FillColor(color);
-    nvg::FontBlur(0.0f);
-    nvg::Text(vec2(), str);
-    nvg::ClosePath();
+string FormatTime(const string &in timeString){
+    return Time::Format(Text::ParseInt(timeString));
 }
 
+void InitLengths(){
+    float w = Display::GetWidth();
+    float h = Display::GetHeight();
+    float xs = w/1920.0f;
+    float ys = h/1080.0f;
+    if(w/h < 16.0f/9.0f){
+        ys = xs;
+    }
+    else if(w/h > 16.0f/9.0f){
+        xs = ys;
+    }
+    vec2 scaling = vec2(xs,ys);
+    vec2 newCenter = vec2(w/2.0f,h/2.0f);
 
-void OnSettingsChanged(){
-    if(showAuthor && showGold && showSilver && showBronze && !hideIfNext)
-        UI::ShowNotification("Warning: Too many medals",
-        "Displaying 4 medals conflicts with \"Next Medal\" message.",
-        vec4(0.4f, 0.0f,0.0f, 1.0f),
-        2000);
+    coords = ogCenterCoords*scaling + newCenter;
+    coordsDelta = ogCenterCoordsDelta*scaling + newCenter;
+    medalSize = ogMedalSize*xs;
+    medalPadding = ogMedalPadding*xs;
+
+    //text sizes
+    fontSize = int(ogFontSize*ys);
+    fontSizeDelta = int(ogFontSizeDelta*ys);
+    nvg::FontFace(nvgFont);
+    nvg::FontSize(fontSize);
+    textWidth = nvg::TextBounds("0:00.000").x;
+    textHeight = 0.72f*fontSize;
+    spacing = Math::Max(textHeight,medalSize)*1.1f;
+}
+
+int PatchCampaignLayer(CGameUILayer@ uiLayer){
+    return PatchLayer(uiLayer,"MapData");
+}
+
+//returns index of patch if success, -1 otherwise
+int PatchLayer(CGameUILayer@ uiLayer, const string &in mapInfoName){
+    //we check that the layer is not already patched
+    if(uiLayer.ManialinkPageUtf8.IndexOf(patchedDAName) != -1)
+        return -1;
+
+    //we patch the ML page to add our custom info as a data attribute of the frame_maprankings
+    //used to be TMNext_MapRankings::UpdateMapRanking
+    int index = uiLayer.ManialinkPageUtf8.IndexOf("Trackmania_MapRankings::UpdateMapRanking");
+    if(index == -1)
+        return -1;
+    uiLayer.ManialinkPageUtf8 =
+        uiLayer.ManialinkPageUtf8.SubStr(0, index)
+        + "_State.Controls.Frame_MapRankings.DataAttributeSet(\""+patchedDAName+
+        "\",\"\"^"+mapInfoName+".Uid^\",\"^"+mapInfoName+".AuthorTime^\",\"^"+
+        mapInfoName+".GoldTime^\",\"^"+mapInfoName+".SilverTime^\",\"^"+mapInfoName+".BronzeTime);\n"
+        + uiLayer.ManialinkPageUtf8.SubStr(index,uiLayer.ManialinkPageUtf8.Length-index);
+    return index;
+}
+
+int PatchTotdLayer(CGameUILayer@ uiLayer){
+    return PatchLayer(uiLayer,"_DailyMap.Map");
+}
+
+//Triggers refresh of the ML page. If we don't do this, the page only loads properly on the second render ILOVEMANIALINKPAGES
+void RefreshPage(CTrackMania@ app, CGameUILayer@ uiLayer){
+    MwFastBuffer<wstring> Data;
+    Data.Add("Router_EnteringRoute");
+    app.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(@uiLayer,"Router_AddPendingEvent",Data);
+}
+
+int UnFormatTime(const string &in formatedString){
+    return Time::ParseRelativeTime(formatedString);
 }
