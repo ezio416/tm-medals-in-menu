@@ -198,7 +198,7 @@ void Render(){
 
 }
 
-void DrawDelta(int time, int nextMedalTime){
+void DrawDelta(const int time, const int nextMedalTime){
     int delta = time - nextMedalTime;
     string str = "+" + Time::Format(delta);
 
@@ -245,7 +245,7 @@ void DrawDelta(int time, int nextMedalTime){
 }
 
 //this part is inspired by Miss' LoadProgress and NaNInf's ChampionMedals
-void DrawMedal(const string &in str, nvg::Texture@ medal, int medalIndex = 0, bool drawBackground = false){
+void DrawMedal(const string&in str, nvg::Texture@ medal, const int medalIndex = 0, const bool drawBackground = false){
     vec2 totalBounds = vec2(medalSize + medalPadding + textWidth, Math::Max(medalSize, textHeight));
     nvg::Translate(coords + vec2(-5.0f*medalIndex,medalIndex*spacing) -0.5f*totalBounds);
 
@@ -299,7 +299,7 @@ void DrawMedal(const string &in str, nvg::Texture@ medal, int medalIndex = 0, bo
     nvg::ResetTransform();
 }
 
-string FormatTime(const string &in timeString){
+string FormatTime(const string&in timeString){
     return Time::Format(Text::ParseInt(timeString));
 }
 
@@ -337,7 +337,7 @@ int PatchCampaignLayer(CGameUILayer@ uiLayer){
 }
 
 //returns index of patch if success, -1 otherwise
-int PatchLayer(CGameUILayer@ uiLayer, const string &in mapInfoName){
+int PatchLayer(CGameUILayer@ uiLayer, const string&in mapInfoName){
     //we check that the layer is not already patched
     if(uiLayer.ManialinkPageUtf8.IndexOf(PATCHED_DATA_ATTR_NAME) != -1)
         return -1;
@@ -367,6 +367,6 @@ void RefreshPage(CTrackMania@ app, CGameUILayer@ uiLayer){
     app.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(@uiLayer,"Router_AddPendingEvent",Data);
 }
 
-int UnFormatTime(const string &in formatedString){
+int UnFormatTime(const string&in formatedString){
     return Time::ParseRelativeTime(formatedString);
 }
