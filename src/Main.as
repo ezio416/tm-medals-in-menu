@@ -26,10 +26,10 @@ bool            totdRefreshNeeded      = true;
 void Main() {
     // we start by patching the ML layers
     auto app = cast<CTrackMania>(GetApp());
-    while (
-        app.MenuManager is null
-        || app.MenuManager.MenuCustom_CurrentManiaApp is null
-        || app.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length <40
+    while (false
+        or app.MenuManager is null
+        or app.MenuManager.MenuCustom_CurrentManiaApp is null
+        or app.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length <40
     ) {
         yield();
     }
@@ -39,16 +39,18 @@ void Main() {
         CGameUILayer@ uiLayer = uiLayers[i];
         string header = uiLayer.ManialinkPageUtf8.SubStr(0, 100);
 
-        if (header.IndexOf("\"Page_CampaignDisplay\"") != -1) {
-            if (PatchCampaignLayer(uiLayer) == -1) {
-                print("Campaign patch failed!");
-            }
+        if (true
+            and header.IndexOf("\"Page_CampaignDisplay\"") != -1
+            and PatchCampaignLayer(uiLayer) == -1
+        ) {
+            print("Campaign patch failed!");
         }
 
-        if (header.IndexOf("\"Page_MonthlyCampaignDisplay\"") != -1) {
-            if (PatchTotdLayer(uiLayer) == -1) {
-                print("Totd patch failed!");
-            }
+        if (true
+            and header.IndexOf("\"Page_MonthlyCampaignDisplay\"") != -1
+            and PatchTotdLayer(uiLayer) == -1
+        ) {
+            print("Totd patch failed!");
         }
     }
 
@@ -62,16 +64,15 @@ void Main() {
     nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_gold.png",   nvg::TextureFlags::GenerateMipmaps));
     nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_silver.png", nvg::TextureFlags::GenerateMipmaps));
     nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_bronze.png", nvg::TextureFlags::GenerateMipmaps));
-
 }
 
 void OnSettingsChanged() {
-    if (
-        showAuthor
-        && showGold
-        && showSilver
-        && showBronze
-        && !hideIfNext
+    if (true
+        and showAuthor
+        and showGold
+        and showSilver
+        and showBronze
+        and !hideIfNext
     ) {
         UI::ShowNotification(
             "Warning: Too many medals",
@@ -85,12 +86,12 @@ void OnSettingsChanged() {
 void Render() {
     // most of the UI checks here come from NaNInf's ChampionMedals
     auto app = cast<CTrackMania>(GetApp());
-    if (
-        app.Network.ClientManiaAppPlayground !is null  // we are playing
-        || app.MenuManager.MenuCustom_CurrentManiaApp is null  // probably never null
-        || (
-            app.LoadProgress !is null
-            && app.LoadProgress.State != NGameLoadProgress::EState::Disabled
+    if (false
+        or app.Network.ClientManiaAppPlayground !is null  // we are playing
+        or app.MenuManager.MenuCustom_CurrentManiaApp is null  // probably never null
+        or (true
+            and app.LoadProgress !is null
+            and app.LoadProgress.State != NGameLoadProgress::EState::Disabled
         )  // loading in progress
     ) {
         return;
@@ -133,36 +134,36 @@ void Render() {
 
     if (reportLayer !is null) {
         auto reportFrame = cast<CGameManialinkFrame>(reportLayer.LocalPage.GetFirstChild("frame-report-system"));
-        if (
-            reportFrame !is null
-            && reportFrame.Visible
+        if (true
+            and reportFrame !is null
+            and reportFrame.Visible
         ) {
             return;  // report dialog is open, so hide medals
         }
     }
 
     auto profileFrame = cast<CGameManialinkFrame>(mainUILayer.LocalPage.GetFirstChild("frame-profile"));
-    if (
-        profileFrame !is null
-        && profileFrame.Visible
+    if (true
+        and profileFrame !is null
+        and profileFrame.Visible
     ) {
         return;  // showing profile details, so hide medals
     }
 
     // we don't display medals if track is locked
     auto locked = cast<CGameManialinkQuad>(mainUILayer.LocalPage.GetFirstChild("trackmania-map-rankings_quad-lock"));
-    if (
-        locked !is null
-        && locked.Visible
+    if (true
+        and locked !is null
+        and locked.Visible
     ) {
         return;
     }
 
     // we check if the frame with player's time is visible (hidden if we're in records tab, etc...)
     auto medalFrame = cast<CGameManialinkFrame>(mainUILayer.LocalPage.GetFirstChild("trackmania-map-rankings_frame-medal"));
-    if (
-        medalFrame is null
-        || !medalFrame.Visible
+    if (false
+        or medalFrame is null
+        or !medalFrame.Visible
     ) {
         return;
     }
@@ -174,9 +175,9 @@ void Render() {
     }
 
     auto infos = mapRankingsFrame.DataAttributeGet(PATCHED_DATA_ATTR_NAME).Split(',');
-    if (
-        infos.Length != INFO_COUNT
-        || infos[0] == ""
+    if (false
+        or infos.Length != INFO_COUNT
+        or infos[0] == ""
     ) {
         return;
     }
@@ -224,16 +225,16 @@ void Render() {
     int[] medals;
     bool[] medalsToShow = { showBronze, showSilver, showGold, showAuthor };
     for (int i = 3; i >= 0; i--) {
-        if (
-            medalsToShow[i]
-            && (
-                !hideIfBeaten
-                || nextMedal <= i
+        if (true
+            and medalsToShow[i]
+            and (false
+                or !hideIfBeaten
+                or nextMedal <= i
             )
-            && (
-                !nextMedalFrame.Visible
-                || !hideIfNext
-                || nextMedal != i
+            and (false
+                or !nextMedalFrame.Visible
+                or !hideIfNext
+                or nextMedal != i
             )
         ) {
             medals.InsertLast(3 - i);
@@ -248,14 +249,14 @@ void Render() {
     }
 
     // Delta
-    if (
-        showDelta
-        && nextMedal >= 0
-        && (
-            nextMedal <= 2
-            || (
-                nextMedal == 3
-                && nextMedalForAuthor
+    if (true
+        and showDelta
+        and nextMedal >= 0
+        and (false
+            or nextMedal <= 2
+            or (true
+                and nextMedal == 3
+                and nextMedalForAuthor
             )
         )
     ) {
@@ -294,9 +295,9 @@ void DrawDelta(const int time, const int nextMedalTime) {
             green = (100 * nextMedalTime) / 45000;
         }
 
-        if (
-            delta <= orange
-            && delta > green
+        if (true
+            and delta <= orange
+            and delta > green
         ) {
             color = vec4(0.9f, 0.4f, 0.13f, 1.0f);
         } else if (delta <= green) {
