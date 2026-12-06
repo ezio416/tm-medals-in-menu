@@ -221,7 +221,7 @@ void Render(){
         if(nextMedalFrame.Visible){
             string img = cast<CGameManialinkQuad@>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl;
             string nextMedalString = img.SubStr(img.IndexOf("Medal_")+6,1);
-            nextMedal = "BSGN".IndexOf(nextMedalString); //fail proof, nothing will go wrong in a future update
+            nextMedal = string("BSGN").IndexOf(nextMedalString); //fail proof, nothing will go wrong in a future update
         }
         else{
             if(UnFormatTime(timeStr) <= Text::ParseInt(infos[1])){
