@@ -57,7 +57,7 @@ void Main(){
     }
 
     //Scale to correct res
-    screenSize = vec2(Display::GetWidth(), Display::GetHeight());
+    screenSize = Display::GetSize();
     InitLengths();
 
     //Font and Medals loading
@@ -204,8 +204,8 @@ void Render(){
         return;
 
     //Rescale to correct res if changed
-    if (screenSize.x != Display::GetWidth() || screenSize.y != Display::GetHeight()){
-        screenSize = vec2(Display::GetWidth(), Display::GetHeight());
+    if (screenSize != Display::GetSize()){
+        screenSize = Display::GetSize();
         InitLengths();
         trace("Rescaling lengths");
     }
@@ -280,20 +280,20 @@ void DrawMedal(const string &in str, nvg::Texture@ medal, int medalIndex = 0, bo
     if(drawBackground){
         nvg::BeginPath();
         vec2 bgBounds = totalBounds + vec2(nvg::TextBounds(str).x - textWidth, 0.0f);
-        nvg::FillPaint(nvg::BoxGradient(0.1f*bgBounds, 0.9f*bgBounds, 5.0f, 30.0f,  vec4(0.0f, 0.0f, 0.0f, 0.7f), vec4(0.0f, 0.0f, 0.0f, 0.0f)));
+        nvg::FillPaint(nvg::BoxGradient(0.1f*bgBounds, 0.9f*bgBounds, 5.0f, 30.0f,  vec4(vec3(), 0.7f), vec4()));
         nvg::Fill();
         nvg::ClosePath();
     }
 
     //draw medal
     vec2 medalPos = vec2(0.0f,totalBounds.y/2.0f-medalSize/2.0f);
-    vec2 medalBounds = vec2(medalSize,medalSize);
+    vec2 medalBounds = vec2(medalSize);
 
     if(shadows){
         nvg::BeginPath();
         nvg::FillPaint(nvg::RadialGradient(
-            medalPos+medalBounds/2.0f +vec2(3.0f,3.0f),
-            (0.5f * medalSize)/2.0f, (0.95f * medalSize)/2.0f, vec4(0.0f, 0.0f, 0.0f, 1.0f), vec4(0.0f, 0.0f, 0.0f, 0.0f)));
+            medalPos+medalBounds/2.0f +vec2(3.0f),
+            (0.5f * medalSize)/2.0f, (0.95f * medalSize)/2.0f, vec4(vec3(), 1.0f), vec4()));
         nvg::Fill();
         nvg::ClosePath();
     }
@@ -313,14 +313,14 @@ void DrawMedal(const string &in str, nvg::Texture@ medal, int medalIndex = 0, bo
     nvg::SkewX(skewAngle);
 
     if(shadows){
-        nvg::FillColor(vec4(0.0f, 0.0f, 0.0f, 1.0f));
+        nvg::FillColor(vec4(vec3(), 1.0f));
         nvg::FontBlur(3.0f);
-        nvg::Text(vec2(3.0f, 3.0f), str);
+        nvg::Text(vec2(3.0f), str);
     }
 
-    nvg::FillColor(vec4(1.0f, 1.0f, 1.0f, 1.0f));
+    nvg::FillColor(vec4(1.0f));
     nvg::FontBlur(0.0f);
-    nvg::Text(vec2(0.0f,0.0f), str);
+    nvg::Text(vec2(), str);
 
     nvg::ClosePath();
     nvg::ResetTransform();
@@ -337,14 +337,14 @@ void DrawDelta(int time, int nextMedalTime){
     nvg::SkewX(skewAngle);
 
     if(shadows){
-        nvg::FillColor(vec4(0.0f, 0.0f, 0.0f, 1.0f));
+        nvg::FillColor(vec4(vec3(), 1.0f));
         nvg::FontBlur(1.0f);
-        nvg::Text(vec2(1.0f, 1.0f), str);
+        nvg::Text(vec2(1.0f), str);
     }
 
-    nvg::FillColor(vec4(0.0f, 0.0f, 0.0f, 0.8f));
+    nvg::FillColor(vec4(vec3(), 0.8f));
     nvg::FontBlur(0.0f);
-    nvg::Text(vec2(1.0f, 1.0f), str);
+    nvg::Text(vec2(1.0f), str);
 
     // color depending on score
     vec4 color = vec4(0.85f, 0.03f, 0.18f, 1.0f);
@@ -363,12 +363,12 @@ void DrawDelta(int time, int nextMedalTime){
             color = vec4(0.0f, 0.50f, 0.31f, 1.0f);
     }
     else if(deltaColor == DeltaColor::Black){
-        color = vec4(0.01f,0.01f,0.01f,1.0f);
+        color = vec4(vec3(0.01f),1.0f);
     }
 
     nvg::FillColor(color);
     nvg::FontBlur(0.0f);
-    nvg::Text(vec2(0.0f,0.0f), str);
+    nvg::Text(vec2(), str);
     nvg::ClosePath();
 }
 
