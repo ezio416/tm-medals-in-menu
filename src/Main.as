@@ -1,13 +1,16 @@
+const vec2   CENTER_COORDS          = vec2(620.0f, 183.0f);
+const vec2   CENTER_COORDS_DELTA    = vec2(680.0f, 340.0f);
+const int    FONT_SIZE              = 35;
+const int    FONT_SIZE_DELTA        = 30;
+const int    INFO_COUNT             = 5;  // the number of infos the ML pages give us
+const float  MEDAL_SIZE             = 32.0f;
+const float  MEDAL_PADDING          = 3.0f;
+const string PATCHED_DATA_ATTR_NAME = "patchedcustommedalinfo";
+const float  SKEW_ANGLE             = -0.21f;
+
 //rendering vars
 nvg::Font nvgFont;
 array<nvg::Texture@> nvgMedals;
-
-const auto ogCenterCoords = vec2(620.0f, 183.0f);
-const auto ogCenterCoordsDelta = vec2(680.0f, 340.0f);
-const int ogFontSize = 35;
-const int ogFontSizeDelta = 30;
-const float ogMedalSize = 32.0f;
-const float ogMedalPadding = 3.0f;
 
 vec2 coords;
 vec2 coordsDelta;
@@ -16,7 +19,6 @@ int fontSize;
 int fontSizeDelta;
 float textHeight;
 float textWidth;
-const float skewAngle = -0.21f;
 
 float medalSize;
 float medalPadding;
@@ -27,10 +29,6 @@ vec2 screenSize;
 //states of ML pages refresh
 bool campaignRefreshNeeded = true;
 bool totdRefreshNeeded = true;
-
-//patch data
-const string patchedDAName = "patchedcustommedalinfo";
-const int nbInfos = 5; //the number of infos the ML pages give us
 
 void Main(){
     //we start by patching the ML layers
@@ -143,8 +141,8 @@ void Render(){
     if(mapRankingsFrame is null)
         return;
 
-    auto infos = mapRankingsFrame.DataAttributeGet(patchedDAName).Split(',');
-    if(infos.Length != nbInfos || infos[0] =="")
+    auto infos = mapRankingsFrame.DataAttributeGet(PATCHED_DATA_ATTR_NAME).Split(',');
+    if(infos.Length != INFO_COUNT || infos[0] =="")
         return;
 
     //Rescale to correct res if changed
@@ -215,7 +213,7 @@ void DrawDelta(int time, int nextMedalTime){
     nvg::FontFace(nvgFont);
     nvg::FontSize(fontSizeDelta);
     nvg::Translate(coordsDelta);
-    nvg::SkewX(skewAngle);
+    nvg::SkewX(SKEW_ANGLE);
 
     if(shadows){
         nvg::FillColor(vec4(vec3(), 1.0f));
@@ -292,7 +290,7 @@ void DrawMedal(const string &in str, nvg::Texture@ medal, int medalIndex = 0, bo
     nvg::FontSize(fontSize);
 
     nvg::Translate(vec2(medalSize+3.0f, textHeight + totalBounds.y/2.0f -textHeight/2.0f));
-    nvg::SkewX(skewAngle);
+    nvg::SkewX(SKEW_ANGLE);
 
     if(shadows){
         nvg::FillColor(vec4(vec3(), 1.0f));
@@ -326,14 +324,14 @@ void InitLengths(){
     vec2 scaling = vec2(xs,ys);
     vec2 newCenter = vec2(w/2.0f,h/2.0f);
 
-    coords = ogCenterCoords*scaling + newCenter;
-    coordsDelta = ogCenterCoordsDelta*scaling + newCenter;
-    medalSize = ogMedalSize*xs;
-    medalPadding = ogMedalPadding*xs;
+    coords = CENTER_COORDS*scaling + newCenter;
+    coordsDelta = CENTER_COORDS_DELTA*scaling + newCenter;
+    medalSize = MEDAL_SIZE*xs;
+    medalPadding = MEDAL_PADDING*xs;
 
     //text sizes
-    fontSize = int(ogFontSize*ys);
-    fontSizeDelta = int(ogFontSizeDelta*ys);
+    fontSize = int(FONT_SIZE*ys);
+    fontSizeDelta = int(FONT_SIZE_DELTA*ys);
     nvg::FontFace(nvgFont);
     nvg::FontSize(fontSize);
     textWidth = nvg::TextBounds("0:00.000").x;
@@ -348,7 +346,7 @@ int PatchCampaignLayer(CGameUILayer@ uiLayer){
 //returns index of patch if success, -1 otherwise
 int PatchLayer(CGameUILayer@ uiLayer, const string &in mapInfoName){
     //we check that the layer is not already patched
-    if(uiLayer.ManialinkPageUtf8.IndexOf(patchedDAName) != -1)
+    if(uiLayer.ManialinkPageUtf8.IndexOf(PATCHED_DATA_ATTR_NAME) != -1)
         return -1;
 
     //we patch the ML page to add our custom info as a data attribute of the frame_maprankings
@@ -358,7 +356,7 @@ int PatchLayer(CGameUILayer@ uiLayer, const string &in mapInfoName){
         return -1;
     uiLayer.ManialinkPageUtf8 =
         uiLayer.ManialinkPageUtf8.SubStr(0, index)
-        + "_State.Controls.Frame_MapRankings.DataAttributeSet(\""+patchedDAName+
+        + "_State.Controls.Frame_MapRankings.DataAttributeSet(\""+PATCHED_DATA_ATTR_NAME+
         "\",\"\"^"+mapInfoName+".Uid^\",\"^"+mapInfoName+".AuthorTime^\",\"^"+
         mapInfoName+".GoldTime^\",\"^"+mapInfoName+".SilverTime^\",\"^"+mapInfoName+".BronzeTime);\n"
         + uiLayer.ManialinkPageUtf8.SubStr(index,uiLayer.ManialinkPageUtf8.Length-index);
