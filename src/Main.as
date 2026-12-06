@@ -2,12 +2,12 @@
 nvg::Font nvgFont;
 array<nvg::Texture@> nvgMedals;
 
-const auto ogCenterCoords = vec2(620, 183);
-const auto ogCenterCoordsDelta = vec2(680, 340);
+const auto ogCenterCoords = vec2(620.0f, 183.0f);
+const auto ogCenterCoordsDelta = vec2(680.0f, 340.0f);
 const int ogFontSize = 35;
 const int ogFontSizeDelta = 30;
-const float ogMedalSize = 32.0;
-const float ogMedalPadding = 3.0;
+const float ogMedalSize = 32.0f;
+const float ogMedalPadding = 3.0f;
 
 vec2 coords;
 vec2 coordsDelta;
@@ -16,7 +16,7 @@ int fontSize;
 int fontSizeDelta;
 float textHeight;
 float textWidth;
-const float skewAngle = -.21;
+const float skewAngle = -0.21f;
 
 float medalSize;
 float medalPadding;
@@ -72,16 +72,16 @@ void Main(){
 void InitLengths(){
     float w = Display::GetWidth();
     float h = Display::GetHeight();
-    float xs = w/1920.0;
-    float ys = h/1080.0;
-    if(w/h < 16.0/9.0){
+    float xs = w/1920.0f;
+    float ys = h/1080.0f;
+    if(w/h < 16.0f/9.0f){
         ys = xs;
     }
-    else if(w/h > 16.0/9.0){
+    else if(w/h > 16.0f/9.0f){
         xs = ys;
     }
     vec2 scaling = vec2(xs,ys);
-    vec2 newCenter = vec2(w/2,h/2);
+    vec2 newCenter = vec2(w/2.0f,h/2.0f);
 
     coords = ogCenterCoords*scaling + newCenter;
     coordsDelta = ogCenterCoordsDelta*scaling + newCenter;
@@ -94,8 +94,8 @@ void InitLengths(){
     nvg::FontFace(nvgFont);
     nvg::FontSize(fontSize);
     textWidth = nvg::TextBounds("0:00.000").x;
-    textHeight = 0.72*fontSize;
-    spacing = Math::Max(textHeight,medalSize)*1.1;
+    textHeight = 0.72f*fontSize;
+    spacing = Math::Max(textHeight,medalSize)*1.1f;
 }
 
 //returns index of patch if success, -1 otherwise
@@ -274,32 +274,32 @@ int UnFormatTime(const string &in formatedString){
 //this part is inspired by Miss' LoadProgress and NaNInf's ChampionMedals
 void DrawMedal(const string &in str, nvg::Texture@ medal, int medalIndex = 0, bool drawBackground = false){
     vec2 totalBounds = vec2(medalSize + medalPadding + textWidth, Math::Max(medalSize, textHeight));
-    nvg::Translate(coords + vec2(-5*medalIndex,medalIndex*spacing) -0.5*totalBounds);
+    nvg::Translate(coords + vec2(-5.0f*medalIndex,medalIndex*spacing) -0.5f*totalBounds);
 
     //draw shadowed background for better reading
     if(drawBackground){
         nvg::BeginPath();
-        vec2 bgBounds = totalBounds + vec2(nvg::TextBounds(str).x - textWidth, 0);
-        nvg::FillPaint(nvg::BoxGradient(.1*bgBounds, .9*bgBounds, 5.0, 30.0,  vec4(0, 0, 0, .7), vec4(0, 0, 0, 0)));
+        vec2 bgBounds = totalBounds + vec2(nvg::TextBounds(str).x - textWidth, 0.0f);
+        nvg::FillPaint(nvg::BoxGradient(0.1f*bgBounds, 0.9f*bgBounds, 5.0f, 30.0f,  vec4(0.0f, 0.0f, 0.0f, 0.7f), vec4(0.0f, 0.0f, 0.0f, 0.0f)));
         nvg::Fill();
         nvg::ClosePath();
     }
 
     //draw medal
-    vec2 medalPos = vec2(0,totalBounds.y/2.0-medalSize/2.0);
+    vec2 medalPos = vec2(0.0f,totalBounds.y/2.0f-medalSize/2.0f);
     vec2 medalBounds = vec2(medalSize,medalSize);
 
     if(shadows){
         nvg::BeginPath();
         nvg::FillPaint(nvg::RadialGradient(
-            medalPos+medalBounds/2.0 +vec2(3,3),
-            (0.5 * medalSize)/2.0, (0.95 * medalSize)/2.0, vec4(0, 0, 0, 1), vec4(0, 0, 0, 0)));
+            medalPos+medalBounds/2.0f +vec2(3.0f,3.0f),
+            (0.5f * medalSize)/2.0f, (0.95f * medalSize)/2.0f, vec4(0.0f, 0.0f, 0.0f, 1.0f), vec4(0.0f, 0.0f, 0.0f, 0.0f)));
         nvg::Fill();
         nvg::ClosePath();
     }
 
     nvg::BeginPath();
-    nvg::FillPaint(nvg::TexturePattern(medalPos, medalBounds, 0, medal, 1.0));
+    nvg::FillPaint(nvg::TexturePattern(medalPos, medalBounds, 0.0f, medal, 1.0f));
     nvg::Rect(medalPos, medalBounds);
     nvg::Fill();
     nvg::ClosePath();
@@ -309,18 +309,18 @@ void DrawMedal(const string &in str, nvg::Texture@ medal, int medalIndex = 0, bo
     nvg::FontFace(nvgFont);
     nvg::FontSize(fontSize);
 
-    nvg::Translate(vec2(medalSize+3, textHeight + totalBounds.y/2.0 -textHeight/2.0));
+    nvg::Translate(vec2(medalSize+3.0f, textHeight + totalBounds.y/2.0f -textHeight/2.0f));
     nvg::SkewX(skewAngle);
 
     if(shadows){
-        nvg::FillColor(vec4(0, 0, 0, 1));
-        nvg::FontBlur(3.0);
-        nvg::Text(vec2(3, 3), str);
+        nvg::FillColor(vec4(0.0f, 0.0f, 0.0f, 1.0f));
+        nvg::FontBlur(3.0f);
+        nvg::Text(vec2(3.0f, 3.0f), str);
     }
 
-    nvg::FillColor(vec4(1, 1, 1, 1));
-    nvg::FontBlur(0.0);
-    nvg::Text(vec2(0,0), str);
+    nvg::FillColor(vec4(1.0f, 1.0f, 1.0f, 1.0f));
+    nvg::FontBlur(0.0f);
+    nvg::Text(vec2(0.0f,0.0f), str);
 
     nvg::ClosePath();
     nvg::ResetTransform();
@@ -337,17 +337,17 @@ void DrawDelta(int time, int nextMedalTime){
     nvg::SkewX(skewAngle);
 
     if(shadows){
-        nvg::FillColor(vec4(0, 0, 0, 1));
-        nvg::FontBlur(1.0);
-        nvg::Text(vec2(1, 1), str);
+        nvg::FillColor(vec4(0.0f, 0.0f, 0.0f, 1.0f));
+        nvg::FontBlur(1.0f);
+        nvg::Text(vec2(1.0f, 1.0f), str);
     }
 
-    nvg::FillColor(vec4(0, 0, 0, .8));
-    nvg::FontBlur(0.0);
-    nvg::Text(vec2(1, 1), str);
+    nvg::FillColor(vec4(0.0f, 0.0f, 0.0f, 0.8f));
+    nvg::FontBlur(0.0f);
+    nvg::Text(vec2(1.0f, 1.0f), str);
 
     // color depending on score
-    vec4 color = vec4(.85, .03, .18, 1);
+    vec4 color = vec4(0.85f, 0.03f, 0.18f, 1.0f);
     if(deltaColor == DeltaColor::RedYellowGreen){
         int orange = 500;
         int green = 100;
@@ -358,17 +358,17 @@ void DrawDelta(int time, int nextMedalTime){
         }
 
         if(delta <= orange && delta > green)
-            color = vec4(.9, .4, .13, 1);
+            color = vec4(0.9f, 0.4f, 0.13f, 1.0f);
         else if(delta <= green)
-            color = vec4(0, .50, .31, 1);
+            color = vec4(0.0f, 0.50f, 0.31f, 1.0f);
     }
     else if(deltaColor == DeltaColor::Black){
-        color = vec4(.01,.01,.01,1);
+        color = vec4(0.01f,0.01f,0.01f,1.0f);
     }
 
     nvg::FillColor(color);
-    nvg::FontBlur(0.0);
-    nvg::Text(vec2(0,0), str);
+    nvg::FontBlur(0.0f);
+    nvg::Text(vec2(0.0f,0.0f), str);
     nvg::ClosePath();
 }
 
@@ -377,6 +377,6 @@ void OnSettingsChanged(){
     if(showAuthor && showGold && showSilver && showBronze && !hideIfNext)
         UI::ShowNotification("Warning: Too many medals",
         "Displaying 4 medals conflicts with \"Next Medal\" message.",
-        vec4(0.4, 0,0, 1),
+        vec4(0.4f, 0.0f,0.0f, 1.0f),
         2000);
 }
