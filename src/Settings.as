@@ -16,6 +16,7 @@ bool reverseMedalOrder = false;
 [Setting category="Menu" name="Hide medal if beaten"]
 bool hideIfBeaten = true;
 
+
 [Setting category="Next Medal" name="Next Medal for Author" description="Enables the \"Next Medal\" feature for Author Medal"]
 bool nextMedalForAuthor = true;
 
@@ -25,12 +26,13 @@ bool hideIfNext = true;
 [Setting category="Next Medal" name="Show Delta in Next Medal"]
 bool showDelta = true;
 
-enum DeltaColor
-{
+
+enum DeltaColor {
     Black = 0,
     Red = 1,
     RedYellowGreen = 2
 }
+
 [Setting category="Misc" name="Delta text color"]
 DeltaColor deltaColor = DeltaColor::RedYellowGreen;
 
