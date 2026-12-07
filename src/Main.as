@@ -347,7 +347,7 @@ void DrawMedal(const string&in str, nvg::Texture@ medal, const int medalIndex = 
     nvg::FontFace(nvgFont);
     nvg::FontSize(fontSize);
 
-    nvg::Translate(vec2(medalSize+3.0f, textHeight + totalBounds.y/2.0f -textHeight/2.0f));
+    nvg::Translate(vec2(medalSize + 3.0f, textHeight + totalBounds.y / 2.0f - textHeight / 2.0f));
     nvg::SkewX(SKEW_ANGLE);
 
     if (shadows) {
@@ -376,7 +376,7 @@ void InitLengths() {
 
     if (w / h < 16.0f / 9.0f) {
         ys = xs;
-    } else if (w / h > 16.0f / 9.0f){
+    } else if (w / h > 16.0f / 9.0f) {
         xs = ys;
     }
 
@@ -394,11 +394,11 @@ void InitLengths() {
     nvg::FontSize(fontSize);
     textWidth = nvg::TextBounds("0:00.000").x;
     textHeight = 0.72f * fontSize;
-    spacing = Math::Max(textHeight,medalSize) * 1.1f;
+    spacing = Math::Max(textHeight, medalSize) * 1.1f;
 }
 
-int PatchCampaignLayer(CGameUILayer@ uiLayer) {
-    return PatchLayer(uiLayer, "MapData");
+int PatchCampaignLayer(CGameUILayer@ Layer) {
+    return PatchLayer(Layer, "MapData");
 }
 
 // returns index of patch if success, -1 otherwise
