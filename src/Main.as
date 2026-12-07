@@ -69,6 +69,10 @@ void Render() {
         or App.MenuManager is null
         or App.MenuManager.MenuCustom_CurrentManiaApp is null
         or App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length == 0
+        or (true
+            and App.LoadProgress !is null
+            and App.LoadProgress.State != NGameLoadProgress::EState::Disabled
+        )
     ) {
         return;
     }
