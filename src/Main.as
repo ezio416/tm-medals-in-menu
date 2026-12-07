@@ -43,22 +43,6 @@ void Main() {
     PatchLayersAsync();
 }
 
-void OnSettingsChanged() {
-    if (true
-        and showAuthor
-        and showGold
-        and showSilver
-        and showBronze
-        and !hideIfNext
-    ) {
-        UI::ShowNotification(
-            "Warning: Too many medals",
-            "Displaying 4 medals conflicts with 'Next Medal' message.",
-            vec4(0.4f, 0.0f, 0.0f, 1.0f)
-        );
-    }
-}
-
 void Render() {
     auto App = cast<CTrackMania>(GetApp());
 
@@ -228,7 +212,19 @@ void Render() {
         }
     }
 
-    if (nextMedal == 3) {
+    if (nextMedal == -1) {
+        if (nextMedalForBronzeUnplayed) {
+            nextMedalFrame.Visible = true;
+            cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl
+                = "file://Media/Manialinks/Nadeo/Trackmania/Menus/Medals/Medal_Bronze.dds";
+            cast<CGameManialinkLabel>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_label-medal-time")).Value
+                = FormatTime(infos[5]);
+
+        } else if (noTime) {
+            nextMedalFrame.Visible = false;
+        }
+
+    } else if (nextMedal == 3) {
         if (nextMedalForAuthor) {
             nextMedalFrame.Visible = true;
             cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl
@@ -241,8 +237,14 @@ void Render() {
         }
     }
 
+    const bool[] medalsToShow = {
+        showBronze and !(noTime and nextMedalForBronzeUnplayed),
+        showSilver,
+        showGold,
+        showAuthor
+    };
     int[] medals;
-    const bool[] medalsToShow = { showBronze, showSilver, showGold, showAuthor };
+
     for (int i = 3; i >= 0; i--) {
         if (true
             and medalsToShow[i]
@@ -252,7 +254,6 @@ void Render() {
             )
             and (false
                 or !nextMedalFrame.Visible
-                or !hideIfNext
                 or nextMedal != i
             )
         ) {
@@ -270,7 +271,6 @@ void Render() {
 
     if (true
         and showDelta
-        and nextMedal >= 0
         and (false
             or nextMedal <= 2
             or (true
@@ -279,7 +279,14 @@ void Render() {
             )
         )
     ) {
-        DrawDelta(UnFormatTime(timeStr), Text::ParseInt(infos[5 - nextMedal]));
+        if (nextMedal >= 0) {
+            DrawDelta(UnFormatTime(timeStr), Text::ParseInt(infos[5 - nextMedal]));
+        } else if (true
+            and mapType == MapType::Stunt
+            and nextMedalForBronzeUnplayed
+        ) {
+            DrawDelta(UnFormatTime(timeStr), Text::ParseInt(infos[5]));
+        }
     }
 }
 

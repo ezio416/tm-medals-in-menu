@@ -10,7 +10,7 @@ bool showSilver = false;
 [Setting category="Menu" name="Show Bronze"]
 bool showBronze = false;
 
-[Setting category="Menu" name="Reverse Medal Order"]
+[Setting category="Menu" name="Reverse medal order"]
 bool reverseMedalOrder = false;
 
 [Setting category="Menu" name="Hide medal if beaten"]
@@ -20,10 +20,10 @@ bool hideIfBeaten = true;
 [Setting category="Next Medal" name="Show for Author medal"]
 bool nextMedalForAuthor = true;
 
-[Setting category="Next Medal" name="Hide medal if already shown in Next Medal"]
-bool hideIfNext = true;
+[Setting category="Next Medal" name="Show for Bronze medal when unplayed"]
+bool nextMedalForBronzeUnplayed = false;
 
-[Setting category="Next Medal" name="Show Delta in Next Medal"]
+[Setting category="Next Medal" name="Show delta"]
 bool showDelta = true;
 
 
@@ -36,7 +36,7 @@ enum DeltaColor {
 [Setting category="Misc" name="Delta text color"]
 DeltaColor deltaColor = DeltaColor::RedYellowGreen;
 
-[Setting category="Misc" name="Relative Delta Color" description="Adapt color to medal time (instead of absolute values: yellow if delta < .5, green if <.1)"]
+[Setting category="Misc" name="Relative delta color" description="Adapt color to medal time (instead of absolute values: yellow if delta < .5, green if <.1)"]
 bool relativeDeltaColor = true;
 
 [Setting category="Misc" name="Shadows"]

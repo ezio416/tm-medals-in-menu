@@ -161,7 +161,7 @@ int64 UnFormatTime(const string&in formattedString) {
             }
 
             string[]@ parts = formattedString.Split("\u0091");
-            return parts.Length == 3 ? Text::ParseInt(parts[2].Replace(" ", "")) : -1;
+            return parts.Length == 3 ? Text::ParseInt(parts[2].Replace(" ", "")) : 0;
         }
 
         case MapType::Platform: {
