@@ -15,16 +15,16 @@ enum NextMedal {
 
 void DrawDelta(const int time, const int nextMedalTime) {
     const int delta = Math::Abs(time - nextMedalTime);
-    string str;
+    string text;
     switch (g_mapType) {
         case MapType::Race:
-            str = "+" + FormatTime(delta);
+            text = "+" + FormatTime(delta);
             break;
         case MapType::Stunt:
-            str = "-" + FormatScore(delta);
+            text = "-" + FormatScore(delta);
             break;
         case MapType::Platform:
-            str = "+" + delta;
+            text = "+" + delta;
             break;
     }
 
@@ -33,8 +33,14 @@ void DrawDelta(const int time, const int nextMedalTime) {
     nvg::FontSize(g_fontSizeDelta);
     nvg::Translate(g_mapType == MapType::Race ? g_coordsDeltaRace : g_coordsDeltaStuntPlatform);
     nvg::SkewX(SKEW_ANGLE);
+    if (shadows) {
+        nvg::FontBlur(3.0f);
+        nvg::FillColor(vec4(vec3(), 1.0f));
+        nvg::Text(vec2(3.0f), text);
+        nvg::FontBlur(0.0f);
+    }
     nvg::FillColor(DELTA_TEXT_COLOR);
-    nvg::Text(vec2(), str);
+    nvg::Text(vec2(), text);
     nvg::ClosePath();
 }
 
@@ -82,6 +88,12 @@ void DrawMedal(
     nvg::BeginPath();
     nvg::Translate(vec2(g_medalSize + g_medalPadding, g_textHeight + (bounds.y - g_textHeight) * 0.5f));
     nvg::SkewX(SKEW_ANGLE);
+    if (shadows) {
+        nvg::FontBlur(3.0f);
+        nvg::FillColor(vec4(vec3(), 1.0f));
+        nvg::Text(vec2(3.0f), text);
+        nvg::FontBlur(0.0f);
+    }
     nvg::FillColor(vec4(dim ? 0.5f : 1.0f));
     nvg::Text(vec2(), text);
     nvg::ClosePath();
