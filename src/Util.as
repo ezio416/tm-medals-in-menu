@@ -4,6 +4,15 @@ enum MapType {
     Platform,
 }
 
+enum NextMedal {
+    Unset  = -1,
+    Bronze = 0,
+    Silver = 1,
+    Gold   = 2,
+    Author = 3,
+    All    = 10
+}
+
 string FormatScore(const int64 score) {
     const string s = tostring(score);
 

@@ -194,23 +194,23 @@ void Render() {
     const string timeStr = cast<CGameManialinkLabel>(medalFrame.GetFirstChild("trackmania-map-rankings_label-player-time")).Value;
     const bool noTime = timeStr.Length == 0;
 
-    int nextMedal = -1;  // -1 = unset, 0 = bronze, 1 = silver, 2 = gold, 3 = AT, 10 = all
+    NextMedal next = NextMedal::Unset;
     auto nextMedalFrame = cast<CGameManialinkFrame>(medalFrame.GetFirstChild("trackmania-map-rankings_frame-next-medal"));
     if (!noTime) {
         if (nextMedalFrame.Visible) {
             const string img = cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl;
-            nextMedal = string("BSGN").IndexOf(img.SubStr(img.IndexOf("Medal_") + 6, 1));
+            next = NextMedal(string("BSGN").IndexOf(img.SubStr(img.IndexOf("Medal_") + 6, 1)));
 
         } else {
             if (mapType == MapType::Stunt) {
-                nextMedal = UnFormatTime(timeStr) >= Text::ParseInt(infos[2]) ? 10 : 3;
+                next = UnFormatTime(timeStr) >= Text::ParseInt(infos[2]) ? NextMedal::All : NextMedal::Author;
             } else {
-                nextMedal = UnFormatTime(timeStr) <= Text::ParseInt(infos[2]) ? 10 : 3;
+                next = UnFormatTime(timeStr) <= Text::ParseInt(infos[2]) ? NextMedal::All : NextMedal::Author;
             }
         }
     }
 
-    if (nextMedal == -1) {
+    if (next == NextMedal::Unset) {
         if (nextMedalForBronzeUnplayed) {
             nextMedalFrame.Visible = true;
             cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl
@@ -222,7 +222,7 @@ void Render() {
             nextMedalFrame.Visible = false;
         }
 
-    } else if (nextMedal == 3) {
+    } else if (next == NextMedal::Author) {
         if (nextMedalForAuthor) {
             nextMedalFrame.Visible = true;
             cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl
@@ -248,11 +248,11 @@ void Render() {
             and medalsToShow[i]
             and (false
                 or !hideIfBeaten
-                or nextMedal <= i
+                or next <= i
             )
             and (false
                 or !nextMedalFrame.Visible
-                or nextMedal != i
+                or next != i
             )
         ) {
             medals.InsertLast(3 - i);
@@ -267,7 +267,7 @@ void Render() {
         if (true
             and !hideIfBeaten
             and dimIfBeaten
-            and nextMedal > (reverseMedalOrder ? i : medals.Length - 1 - i)
+            and next > int(reverseMedalOrder ? i : medals.Length - 1 - i)
         ) {
             DrawMedal(FormatTime(infos[medals[i] + 2]), nvgMedals[medals[i]], i, noTime, true);
         } else {
@@ -278,15 +278,15 @@ void Render() {
     if (true
         and showDelta
         and (false
-            or nextMedal <= 2
+            or next < NextMedal::Author
             or (true
-                and nextMedal == 3
+                and next == NextMedal::Author
                 and nextMedalForAuthor
             )
         )
     ) {
-        if (nextMedal >= 0) {
-            DrawDelta(UnFormatTime(timeStr), Text::ParseInt(infos[5 - nextMedal]));
+        if (next != NextMedal::Unset) {
+            DrawDelta(UnFormatTime(timeStr), Text::ParseInt(infos[5 - next]));
         } else if (true
             and mapType == MapType::Stunt
             and nextMedalForBronzeUnplayed
