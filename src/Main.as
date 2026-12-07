@@ -287,6 +287,7 @@ void Render() {
     ) {
         if (next != NextMedal::Unset) {
             DrawDelta(UnFormatTime(timeStr), Text::ParseInt(infos[5 - next]));
+
         } else if (true
             and mapType == MapType::Stunt
             and nextMedalForBronzeUnplayed
