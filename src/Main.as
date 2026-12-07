@@ -10,7 +10,8 @@ const float  SKEW_ANGLE          = -0.21f;
 
 bool                  campaignRefreshNeeded = true;
 vec2                  coords;
-vec2                  coordsDelta;
+vec2                  coordsDeltaRace;
+vec2                  coordsDeltaStuntPlatform;
 int                   fontSize;
 int                   fontSizeDelta;
 MwFastBuffer<wstring> layerRefreshData;
@@ -200,7 +201,7 @@ void Render() {
     }
 
     // Rescale to correct res if changed
-    if (screenSize != Display::GetSize()){
+    if (screenSize != Display::GetSize()) {
         screenSize = Display::GetSize();
         InitLengths();
         trace("Rescaling lengths");
@@ -283,12 +284,20 @@ void Render() {
 
 void DrawDelta(const int time, const int nextMedalTime) {
     const int delta = time - nextMedalTime;
-    const string str = "+" + FormatTime(delta);
+    string str;
+    switch (mapType) {
+        case MapType::Race:
+            str = "+" + FormatTime(delta);
+            break;
+        case MapType::Platform:
+            str = "+" + delta;
+            break;
+    }
 
     nvg::BeginPath();
     nvg::FontFace(nvgFont);
     nvg::FontSize(fontSizeDelta);
-    nvg::Translate(coordsDelta);
+    nvg::Translate(mapType == MapType::Race ? coordsDeltaRace : coordsDeltaStuntPlatform);
     nvg::SkewX(SKEW_ANGLE);
 
     if (shadows) {
@@ -405,7 +414,8 @@ void InitLengths() {
     const vec2 newCenter = vec2(w / 2.0f, h / 2.0f);
 
     coords = CENTER_COORDS * scaling + newCenter;
-    coordsDelta = CENTER_COORDS_DELTA * scaling + newCenter;
+    coordsDeltaRace = CENTER_COORDS_DELTA * scaling + newCenter;
+    coordsDeltaStuntPlatform = (CENTER_COORDS_DELTA + vec2(50.0f, 0.0f)) * scaling + newCenter;
     medalSize = MEDAL_SIZE * xs;
     medalPadding = MEDAL_PADDING * xs;
 

@@ -127,6 +127,30 @@ void PatchLayersAsync() {
     }
 }
 
-int UnFormatTime(const string&in formattedString) {
-    return Time::ParseRelativeTime(formattedString);
+int64 UnFormatTime(const string&in formattedString) {
+    switch (mapType) {
+        case MapType::Race:
+            return Time::ParseRelativeTime(formattedString);
+
+        // case MapType::Stunt: {
+        //     string[]@ parts = formattedString.Split("\u0091");
+        //     if (parts.Length == 3) {
+        //         return Text::ParseInt(parts[2].Replace(" ", ""));
+        //     } else {
+        //         return 0;
+        //     }
+        // }
+
+        case MapType::Platform: {
+            string[]@ parts = formattedString.Split("\u0091");
+            if (parts.Length == 3) {
+                return Text::ParseInt(parts[2]);
+            } else {
+                return 0;
+            }
+        }
+
+        default:
+            return -1;
+    }
 }
