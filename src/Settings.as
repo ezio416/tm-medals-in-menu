@@ -28,19 +28,3 @@ bool nextMedalForBronzeUnplayed = false;
 
 [Setting category="Next Medal" name="Show delta"]
 bool showDelta = true;
-
-
-enum DeltaColor {
-    Black = 0,
-    Red = 1,
-    RedYellowGreen = 2
-}
-
-[Setting category="Misc" name="Delta text color"]
-DeltaColor deltaColor = DeltaColor::RedYellowGreen;
-
-[Setting category="Misc" name="Relative delta color" description="Adapt color to medal time (instead of absolute values: yellow if delta < .5, green if <.1)"]
-bool relativeDeltaColor = true;
-
-[Setting category="Misc" name="Shadows"]
-bool shadows = true;

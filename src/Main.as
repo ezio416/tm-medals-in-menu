@@ -1,13 +1,13 @@
-const vec2   CENTER_COORDS       = vec2(620.0f, 183.0f);
-const vec2   CENTER_COORDS_DELTA = vec2(640.0f, 339.0f);
-const string DATA_ATTR_NAME      = "MedalsInMenuData";
-const int    FONT_SIZE           = 35;
-const int    FONT_SIZE_DELTA     = 30;
-const float  MEDAL_SIZE          = 32.0f;
-const float  MEDAL_PADDING       = 3.0f;
-const int    NB_INFOS            = 6;
-const float  SKEW_ANGLE          = -0.21f;
-const float  STANDARD_RATIO      = 16.0f / 9.0f;
+const vec2   COORDS           = vec2(620.0f, 183.0f);
+const vec2   DELTA_COORDS     = vec2(640.0f, 339.0f);
+const vec4   DELTA_TEXT_COLOR = vec4(0.85f, 0.03f, 0.18f, 1.0f);
+const string DATA_ATTR_NAME   = "MedalsInMenuData";
+const int    FONT_SIZE        = 35;
+const int    FONT_SIZE_DELTA  = 30;
+const float  MEDAL_PADDING    = 5.0f;
+const int    NB_INFOS         = 6;
+const float  SKEW_ANGLE       = -0.21f;
+const float  STANDARD_RATIO   = 16.0f / 9.0f;
 
 bool                  campaignRefreshNeeded = true;
 vec2                  coords;
@@ -295,129 +295,4 @@ void Render() {
             DrawDelta(UnFormatTime(timeStr), Text::ParseInt(infos[5]));
         }
     }
-}
-
-void DrawDelta(const int time, const int nextMedalTime) {
-    const int delta = Math::Abs(time - nextMedalTime);
-    string str;
-    switch (mapType) {
-        case MapType::Race:
-            str = "+" + FormatTime(delta);
-            break;
-        case MapType::Stunt:
-            str = "-" + FormatScore(delta);
-            break;
-        case MapType::Platform:
-            str = "+" + delta;
-            break;
-    }
-
-    nvg::BeginPath();
-    nvg::FontFace(nvgFont);
-    nvg::FontSize(fontSizeDelta);
-    nvg::Translate(mapType == MapType::Race ? coordsDeltaRace : coordsDeltaStuntPlatform);
-    nvg::SkewX(SKEW_ANGLE);
-
-    if (shadows) {
-        nvg::FillColor(vec4(vec3(), 1.0f));
-        nvg::FontBlur(1.0f);
-        nvg::Text(vec2(1.0f), str);
-    }
-
-    nvg::FillColor(vec4(vec3(), 0.8f));
-    nvg::FontBlur(0.0f);
-    nvg::Text(vec2(1.0f), str);
-
-    // color depending on score
-    vec4 color = vec4(0.85f, 0.03f, 0.18f, 1.0f);
-    if (deltaColor == DeltaColor::RedYellowGreen) {
-        int orange = 500;
-        int green = 100;
-
-        if (relativeDeltaColor) {
-            orange = (500 * nextMedalTime) / 45000;
-            green = (100 * nextMedalTime) / 45000;
-        }
-
-        if (true
-            and delta <= orange
-            and delta > green
-        ) {
-            color = vec4(0.9f, 0.4f, 0.13f, 1.0f);
-        } else if (delta <= green) {
-            color = vec4(0.0f, 0.50f, 0.31f, 1.0f);
-        }
-
-    } else if (deltaColor == DeltaColor::Black) {
-        color = vec4(vec3(0.01f), 1.0f);
-    }
-
-    nvg::FillColor(color);
-    nvg::FontBlur(0.0f);
-    nvg::Text(vec2(), str);
-    nvg::ClosePath();
-}
-
-// this part is inspired by Miss' LoadProgress and NaNInf's ChampionMedals
-void DrawMedal(
-    const string&in str,
-    nvg::Texture@   medal,
-    const int       medalIndex     = 0,
-    const bool      drawBackground = false,
-    const bool      dim            = false
-) {
-    nvg::FontFace(nvgFont);
-    nvg::FontSize(fontSize);
-    textWidth = nvg::TextBounds(str).x;
-
-    const vec2 totalBounds = vec2(medalSize + medalPadding + textWidth, Math::Max(medalSize, textHeight));
-    nvg::Translate(coords + vec2(-5.0f * medalIndex, medalIndex * spacing) - 0.5f * totalBounds);
-
-    if (drawBackground) {
-        nvg::BeginPath();
-        const vec2 bgBounds = totalBounds + vec2(nvg::TextBounds(str).x - textWidth, 0.0f);
-        nvg::FillPaint(nvg::BoxGradient(0.1f * bgBounds, 0.9f * bgBounds, 5.0f, 30.0f, vec4(vec3(), 0.7f), vec4()));
-        nvg::Fill();
-        nvg::ClosePath();
-    }
-
-    const vec2 medalPos = vec2(0.0f, totalBounds.y / 2.0f - medalSize / 2.0f);
-    const vec2 medalBounds = vec2(medalSize);
-
-    if (shadows) {
-        nvg::BeginPath();
-        nvg::FillPaint(nvg::RadialGradient(
-            medalPos + medalBounds / 2.0f + vec2(3.0f),
-            (0.5f * medalSize) / 2.0f,
-            (0.95f * medalSize) / 2.0f,
-            vec4(vec3(), 1.0f),
-            vec4()
-        ));
-        nvg::Fill();
-        nvg::ClosePath();
-    }
-
-    nvg::BeginPath();
-    nvg::FillPaint(nvg::TexturePattern(medalPos, medalBounds, 0.0f, medal, 1.0f));
-    nvg::Rect(medalPos, medalBounds);
-    nvg::Fill();
-    nvg::ClosePath();
-
-    nvg::BeginPath();
-
-    nvg::Translate(vec2(medalSize + 3.0f, textHeight + totalBounds.y / 2.0f - textHeight / 2.0f));
-    nvg::SkewX(SKEW_ANGLE);
-
-    if (shadows) {
-        nvg::FillColor(vec4(vec3(), 1.0f));
-        nvg::FontBlur(3.0f);
-        nvg::Text(vec2(3.0f), str);
-    }
-
-    nvg::FillColor(vec4(dim ? 0.5f : 1.0f));
-    nvg::FontBlur(0.0f);
-    nvg::Text(vec2(), str);
-
-    nvg::ClosePath();
-    nvg::ResetTransform();
 }

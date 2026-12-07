@@ -13,6 +13,80 @@ enum NextMedal {
     All    = 10
 }
 
+void DrawDelta(const int time, const int nextMedalTime) {
+    const int delta = Math::Abs(time - nextMedalTime);
+    string str;
+    switch (mapType) {
+        case MapType::Race:
+            str = "+" + FormatTime(delta);
+            break;
+        case MapType::Stunt:
+            str = "-" + FormatScore(delta);
+            break;
+        case MapType::Platform:
+            str = "+" + delta;
+            break;
+    }
+
+    nvg::BeginPath();
+    nvg::FontFace(nvgFont);
+    nvg::FontSize(fontSizeDelta);
+    nvg::Translate(mapType == MapType::Race ? coordsDeltaRace : coordsDeltaStuntPlatform);
+    nvg::SkewX(SKEW_ANGLE);
+    nvg::FillColor(DELTA_TEXT_COLOR);
+    nvg::Text(vec2(), str);
+    nvg::ClosePath();
+}
+
+void DrawMedal(
+    const string&in text,
+    nvg::Texture@   medal,
+    const int       medalIndex = 0,
+    const bool      background = false,
+    const bool      dim        = false
+) {
+    nvg::FontFace(nvgFont);
+    nvg::FontSize(fontSize);
+    textWidth = nvg::TextBounds(text).x;
+
+    const vec2 bounds = vec2(medalSize + medalPadding + textWidth, Math::Max(medalSize, textHeight));
+    nvg::Translate(coords + vec2(medalIndex * -5.0f, medalIndex * spacing) - bounds * 0.5f);
+
+    if (background) {
+        nvg::BeginPath();
+        nvg::FillPaint(nvg::BoxGradient(
+            vec2(),
+            bounds * 1.02f,
+            30.0f,
+            50.0f,
+            vec4(vec3(), 0.7f),
+            vec4()
+        ));
+        nvg::Fill();
+        nvg::ClosePath();
+    }
+
+    nvg::BeginPath();
+    nvg::FillPaint(nvg::TexturePattern(
+        vec2(0.0f, (bounds.y - medalSize) * 0.5f),
+        vec2(medalSize),
+        0.0f,
+        medal,
+        1.0f
+    ));
+    nvg::Fill();
+    nvg::ClosePath();
+
+    nvg::BeginPath();
+    nvg::Translate(vec2(medalSize + medalPadding, textHeight + (bounds.y - textHeight) * 0.5f));
+    nvg::SkewX(SKEW_ANGLE);
+    nvg::FillColor(vec4(dim ? 0.5f : 1.0f));
+    nvg::Text(vec2(), text);
+    nvg::ClosePath();
+
+    nvg::ResetTransform();
+}
+
 string FormatScore(const int64 score) {
     const string s = tostring(score);
 
@@ -163,24 +237,21 @@ void SetValues() {
     const vec2  size      = Display::GetSize();
     const vec2  newCenter = size * 0.5f;
     const float ratio     = size.x / size.y;
-    float       xs        = size.x / 1920.0f;
-    float       ys        = size.y / 1080.0f;
+    vec2        scaling   = vec2(size.x / 1920.0f, size.y / 1080.0f);
 
     if (ratio < STANDARD_RATIO) {
-        ys = xs;
+        scaling.y = scaling.x;
     } else if (ratio > STANDARD_RATIO) {
-        xs = ys;
+        scaling.x = scaling.y;
     }
 
-    const vec2 scaling = vec2(xs, ys);
-
-    coords                   = CENTER_COORDS * scaling + newCenter;
-    coordsDeltaRace          = CENTER_COORDS_DELTA * scaling + newCenter;
-    coordsDeltaStuntPlatform = (CENTER_COORDS_DELTA + vec2(65.0f, 0.0f)) * scaling + newCenter;
-    medalSize                = MEDAL_SIZE * xs;
-    medalPadding             = MEDAL_PADDING * xs;
-    fontSize                 = int(FONT_SIZE * ys);
-    fontSizeDelta            = int(FONT_SIZE_DELTA * ys);
+    coords                   = COORDS * scaling + newCenter;
+    coordsDeltaRace          = DELTA_COORDS * scaling + newCenter;
+    coordsDeltaStuntPlatform = (DELTA_COORDS + vec2(65.0f, 0.0f)) * scaling + newCenter;
+    medalSize                = scaling.x * 32.0f;
+    medalPadding             = MEDAL_PADDING * scaling.x;
+    fontSize                 = int(FONT_SIZE * scaling.y);
+    fontSizeDelta            = int(FONT_SIZE_DELTA * scaling.y);
     textHeight               = fontSize * 0.72f;
     spacing                  = Math::Max(textHeight, medalSize) * 1.1f;
 }
