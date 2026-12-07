@@ -283,11 +283,14 @@ void Render() {
 }
 
 void DrawDelta(const int time, const int nextMedalTime) {
-    const int delta = time - nextMedalTime;
+    const int delta = Math::Abs(time - nextMedalTime);
     string str;
     switch (mapType) {
         case MapType::Race:
             str = "+" + FormatTime(delta);
+            break;
+        case MapType::Stunt:
+            str = "-" + FormatScore(delta);
             break;
         case MapType::Platform:
             str = "+" + delta;
@@ -415,7 +418,7 @@ void InitLengths() {
 
     coords = CENTER_COORDS * scaling + newCenter;
     coordsDeltaRace = CENTER_COORDS_DELTA * scaling + newCenter;
-    coordsDeltaStuntPlatform = (CENTER_COORDS_DELTA + vec2(50.0f, 0.0f)) * scaling + newCenter;
+    coordsDeltaStuntPlatform = (CENTER_COORDS_DELTA + vec2(65.0f, 0.0f)) * scaling + newCenter;
     medalSize = MEDAL_SIZE * xs;
     medalPadding = MEDAL_PADDING * xs;
 

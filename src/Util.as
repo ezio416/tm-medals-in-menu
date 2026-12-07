@@ -4,6 +4,29 @@ enum MapType {
     Platform,
 }
 
+string FormatScore(const int64 score) {
+    const string s = tostring(score);
+
+    if (score < 1000) {
+        return s;
+    }
+
+    string result;
+
+    for (int i = 0; i < s.Length; i++) {
+        if (true
+            and i > 0
+            and (s.Length - i) % 3 == 0
+        ) {
+            result += " ";
+        }
+
+        result += s.SubStr(i, 1);
+    }
+
+    return result;
+}
+
 string FormatTime(const int64 time) {
     return (time < 600000 ? "0" : "") + Time::Format(time);
 }
@@ -11,15 +34,15 @@ string FormatTime(const int64 time) {
 string FormatTime(const string&in timeString) {
     switch (mapType) {
         case MapType::Race:
-            return FormatTime(Text::ParseInt(timeString));
+            return FormatTime(Text::ParseInt64(timeString));
 
         case MapType::Stunt:
-            return timeString + " POINTS";
+            return FormatScore(Text::ParseInt64(timeString)) + " POINTS";
 
         case MapType::Platform:
             return timeString + " RESPAWNS";
 
-        default:
+        default:  // theoretically impossible
             return timeString;
     }
 }
@@ -132,22 +155,18 @@ int64 UnFormatTime(const string&in formattedString) {
         case MapType::Race:
             return Time::ParseRelativeTime(formattedString);
 
-        // case MapType::Stunt: {
-        //     string[]@ parts = formattedString.Split("\u0091");
-        //     if (parts.Length == 3) {
-        //         return Text::ParseInt(parts[2].Replace(" ", ""));
-        //     } else {
-        //         return 0;
-        //     }
-        // }
+        case MapType::Stunt: {
+            if (formattedString == "-") {
+                return 0;
+            }
+
+            string[]@ parts = formattedString.Split("\u0091");
+            return parts.Length == 3 ? Text::ParseInt(parts[2].Replace(" ", "")) : -1;
+        }
 
         case MapType::Platform: {
             string[]@ parts = formattedString.Split("\u0091");
-            if (parts.Length == 3) {
-                return Text::ParseInt(parts[2]);
-            } else {
-                return 0;
-            }
+            return parts.Length == 3 ? Text::ParseInt(parts[2]) : 0;
         }
 
         default:
