@@ -1,13 +1,20 @@
-[Setting category="Menu" name="Show Author"]
+[Setting category="General" name="Enabled" description="'Next Medal' may still appear temporarily after disabling"]
+bool enabled = true;
+
+[Setting category="General" name="Text shadows"]
+bool shadows = true;
+
+
+[Setting category="Menu" name="Show author"]
 bool showAuthor = true;
 
-[Setting category="Menu" name="Show Gold"]
+[Setting category="Menu" name="Show gold"]
 bool showGold = false;
 
-[Setting category="Menu" name="Show Silver"]
+[Setting category="Menu" name="Show silver"]
 bool showSilver = false;
 
-[Setting category="Menu" name="Show Bronze"]
+[Setting category="Menu" name="Show bronze"]
 bool showBronze = false;
 
 [Setting category="Menu" name="Reverse medal order"]
@@ -19,14 +26,11 @@ bool hideIfBeaten = true;
 [Setting category="Menu" name="Dim medal if beaten" enableif="!hideIfBeaten"]
 bool dimIfBeaten = false;
 
-[Setting category="Menu" name="Text shadows"]
-bool shadows = true;
 
-
-[Setting category="Next Medal" name="Show for Author medal"]
+[Setting category="Next Medal" name="Show for author medal"]
 bool nextMedalForAuthor = true;
 
-[Setting category="Next Medal" name="Show for Bronze medal when unplayed"]
+[Setting category="Next Medal" name="Show for bronze medal when unplayed"]
 bool nextMedalForBronzeUnplayed = false;
 
 [Setting category="Next Medal" name="Show delta"]

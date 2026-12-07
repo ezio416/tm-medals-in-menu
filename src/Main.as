@@ -48,6 +48,7 @@ void Render() {
     auto App = cast<CTrackMania>(GetApp());
 
     if (false
+        or !enabled
         or g_layerRefreshData.Length == 0
         or App.CurrentPlayground !is null
         or App.Editor !is null
