@@ -238,7 +238,7 @@ void PatchLayersAsync() {
 void SetValues() {
     const vec2  size      = Display::GetSize();
     const vec2  newCenter = size * 0.5f;
-    const float ratio     = size.x / size.y;
+    const float ratio     = size.x / Math::Max(1.0f, size.y);
     vec2        scaling   = vec2(size.x / 1920.0f, size.y / 1080.0f);
 
     if (ratio < STANDARD_RATIO) {
