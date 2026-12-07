@@ -1,5 +1,5 @@
 const vec2   CENTER_COORDS       = vec2(620.0f, 183.0f);
-const vec2   CENTER_COORDS_DELTA = vec2(680.0f, 340.0f);
+const vec2   CENTER_COORDS_DELTA = vec2(640.0f, 339.0f);
 const string DATA_ATTR_NAME      = "MedalsInMenuData";
 const int    FONT_SIZE           = 35;
 const int    FONT_SIZE_DELTA     = 30;
@@ -281,7 +281,7 @@ void Render() {
 
 void DrawDelta(const int time, const int nextMedalTime) {
     const int delta = time - nextMedalTime;
-    const string str = "+" + Time::Format(delta);
+    const string str = "+" + FormatTime(delta);
 
     nvg::BeginPath();
     nvg::FontFace(nvgFont);
