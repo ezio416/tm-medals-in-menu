@@ -1,12 +1,12 @@
-const vec2   CENTER_COORDS          = vec2(620.0f, 183.0f);
-const vec2   CENTER_COORDS_DELTA    = vec2(680.0f, 340.0f);
-const int    FONT_SIZE              = 35;
-const int    FONT_SIZE_DELTA        = 30;
-const float  MEDAL_SIZE             = 32.0f;
-const float  MEDAL_PADDING          = 3.0f;
-const int    NB_INFOS_EXPECTED      = 5;
-const string PATCHED_DATA_ATTR_NAME = "patchedcustommedalinfo";
-const float  SKEW_ANGLE             = -0.21f;
+const vec2   CENTER_COORDS       = vec2(620.0f, 183.0f);
+const vec2   CENTER_COORDS_DELTA = vec2(680.0f, 340.0f);
+const string DATA_ATTR_NAME      = "patchedcustommedalinfo";
+const int    FONT_SIZE           = 35;
+const int    FONT_SIZE_DELTA     = 30;
+const float  MEDAL_SIZE          = 32.0f;
+const float  MEDAL_PADDING       = 3.0f;
+const int    NB_INFOS            = 5;
+const float  SKEW_ANGLE          = -0.21f;
 
 bool            campaignRefreshNeeded = true;
 vec2            coords;
@@ -21,37 +21,10 @@ vec2            screenSize;
 float           spacing;
 float           textHeight;
 float           textWidth;
-bool            totdRefreshNeeded      = true;
+bool            totdRefreshNeeded     = true;
 
 void Main() {
-    auto App = cast<CTrackMania>(GetApp());
-
-    while (false
-        or App.MenuManager is null
-        or App.MenuManager.MenuCustom_CurrentManiaApp is null
-        or App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length < 40
-    ) {
-        yield();
-    }
-
-    for (uint i = 0; i < App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length; i++) {
-        CGameUILayer@ Layer = App.MenuManager.MenuCustom_CurrentManiaApp.UILayers[i];
-        string header = Layer.ManialinkPageUtf8.SubStr(0, 100);
-
-        if (true
-            and header.IndexOf('"Page_CampaignDisplay"') != -1
-            and PatchCampaignLayer(Layer) == -1
-        ) {
-            print("Campaign patch failed!");
-        }
-
-        if (true
-            and header.IndexOf('"Page_MonthlyCampaignDisplay"') != -1
-            and PatchTotdLayer(Layer) == -1
-        ) {
-            print("Totd patch failed!");
-        }
-    }
+    FindAndPatchLayersAsync();
 
     screenSize = Display::GetSize();
     InitLengths();
@@ -169,10 +142,10 @@ void Render() {
         return;
     }
 
-    string[]@ infos = mapRankingsFrame.DataAttributeGet(PATCHED_DATA_ATTR_NAME).Split(',');
+    string[]@ infos = mapRankingsFrame.DataAttributeGet(DATA_ATTR_NAME).Split(',');
     if (false
-        or infos.Length != NB_INFOS_EXPECTED
-        or infos[0].Length == 0
+        or infos.Length != NB_INFOS
+        or infos[0].Length == 0  // uid
     ) {
         return;
     }
@@ -364,6 +337,83 @@ void DrawMedal(const string&in str, nvg::Texture@ medal, const int medalIndex = 
     nvg::ResetTransform();
 }
 
+void FindAndPatchLayersAsync() {
+    auto App = cast<CTrackMania>(GetApp());
+
+    while (false
+        or App.MenuManager is null
+        or App.MenuManager.MenuCustom_CurrentManiaApp is null
+        or App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length < 40
+    ) {
+        yield();
+    }
+
+    int start, end;
+    string pageName;
+
+    uint patched = 0;
+
+    for (uint i = 0; i < App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length; i++) {
+        if (patched >= 2) {
+            break;
+        }
+
+        CGameUILayer@ Layer = App.MenuManager.MenuCustom_CurrentManiaApp.UILayers[i];
+        if (false
+            or Layer is null
+            or Layer.LocalPage is null
+            or Layer.IsVisible  // patching will fail if layer is visible
+            or Layer.Type != CGameUILayer::EUILayerType::Normal
+            or Layer.ManialinkPageUtf8.Length == 0
+        ) {
+            continue;
+        }
+
+        start = Layer.ManialinkPageUtf8.IndexOf("<");
+        end = Layer.ManialinkPageUtf8.IndexOf(">");
+        if (false
+            or start == -1
+            or end == -1
+            or end <= start + 1
+        ) {
+            continue;
+        }
+
+        pageName = Layer.ManialinkPageUtf8.SubStr(start + 1, end - start - 1);
+
+        if (pageName.Contains("Page_CampaignDisplay")) {
+            switch (PatchLayer(Layer, "MapData")) {
+                case -2:
+                    trace("campaign layer already patched");
+                    break;
+                case -1:
+                    warn("failed patching campaign layer");
+                    break;
+                default:
+                    print("patched campaign layer");
+                    patched++;
+            }
+
+        } else if (pageName.Contains("Page_MonthlyCampaignDisplay")) {
+            switch (PatchLayer(Layer, "_DailyMap.Map")) {
+                case -2:
+                    trace("totd layer already patched");
+                    break;
+                case -1:
+                    warn("failed patching totd layer");
+                    break;
+                default:
+                    print("patched totd layer");
+                    patched++;
+            }
+        }
+    }
+
+    if (patched < 2) {
+        warn("patched " + patched + " layers (expected to do 2)");
+    }
+}
+
 string FormatTime(const string&in timeString) {
     return Time::Format(Text::ParseInt(timeString));
 }
@@ -397,41 +447,29 @@ void InitLengths() {
     spacing = Math::Max(textHeight, medalSize) * 1.1f;
 }
 
-int PatchCampaignLayer(CGameUILayer@ Layer) {
-    return PatchLayer(Layer, "MapData");
-}
-
-// returns index of patch if success, -1 otherwise
 int PatchLayer(CGameUILayer@ Layer, const string&in mapInfoName) {
-    // we check that the layer is not already patched
-    if (Layer.ManialinkPageUtf8.IndexOf(PATCHED_DATA_ATTR_NAME) != -1) {
-        return -1;
+    if (Layer.ManialinkPageUtf8.IndexOf(DATA_ATTR_NAME) != -1) {
+        return -2;
     }
 
-    // we patch the ML page to add our custom info as a data attribute of the frame_maprankings
-    // used to be TMNext_MapRankings::UpdateMapRanking
     int index = Layer.ManialinkPageUtf8.IndexOf("Trackmania_MapRankings::UpdateMapRanking");
     if (index == -1) {
         return -1;
     }
 
-    Layer.ManialinkPageUtf8 =
-        Layer.ManialinkPageUtf8.SubStr(0, index)
-        + '_State.Controls.Frame_MapRankings.DataAttributeSet("'
-        + PATCHED_DATA_ATTR_NAME + '",""^'
-        + mapInfoName + '.Uid^","^'
-        + mapInfoName + '.AuthorTime^","^'
-        + mapInfoName + '.GoldTime^","^'
-        + mapInfoName + '.SilverTime^","^'
-        + mapInfoName + ".BronzeTime);\n"
+    Layer.ManialinkPageUtf8 = Layer.ManialinkPageUtf8.SubStr(0, index)
+        + "/// added by 'Medals In Menu' Openplanet plugin\n"
+        + '\t_State.Controls.Frame_MapRankings.DataAttributeSet(\n\t\t"'
+        + DATA_ATTR_NAME + '",\n\t\t"" ^ '
+        + mapInfoName + '.Uid ^ "," ^ '
+        + mapInfoName + '.AuthorTime ^ "," ^ '
+        + mapInfoName + '.GoldTime ^ "," ^ '
+        + mapInfoName + '.SilverTime ^ "," ^ '
+        + mapInfoName + ".BronzeTime\n\t);\n\n\t"
         + Layer.ManialinkPageUtf8.SubStr(index, Layer.ManialinkPageUtf8.Length - index)
     ;
 
     return index;
-}
-
-int PatchTotdLayer(CGameUILayer@ Layer) {
-    return PatchLayer(Layer, "_DailyMap.Map");
 }
 
 // Triggers refresh of the ML page. If we don't do this, the page only loads properly on the second render ILOVEMANIALINKPAGES
