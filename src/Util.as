@@ -74,7 +74,7 @@ void DrawMedal(
         vec2(g_medalSize),
         0.0f,
         medal,
-        1.0f
+        dim ? 0.5f : 1.0f
     ));
     nvg::Fill();
     nvg::ClosePath();
