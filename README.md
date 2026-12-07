@@ -7,6 +7,6 @@
 - displays author, gold, silver, and bronze medal times/scores in the main menu
 - show a delta in the "Next Medal" display to show how far you are from the next medal
 - force-enables the "Next Medal" display for author medal (and bronze medal for unplayed maps)
+- works for race, stunt, and platform maps
 
-Acknowledgements:  
-*The rendering logic is inspired by NaNInf's ChampionMedals, and the rendering style by Miss' LoadProgress and NaNInf's ChampionMedals. The medal icons were stolen from trackmania.io. Special thanks to XertroV for enlightening discussions about ML pages.*
+![](images/medals-in-menu.jpg)
