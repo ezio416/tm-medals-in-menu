@@ -1,5 +1,20 @@
+enum MapType {
+    Race,
+    Stunt,
+    Platform,
+}
+
 string FormatTime(const string&in timeString) {
-    return Time::Format(Text::ParseInt(timeString));
+    switch (mapType) {
+        case MapType::Race:
+            return Time::Format(Text::ParseInt(timeString));
+        case MapType::Stunt:
+            return timeString + " POINTS";
+        case MapType::Platform:
+            return timeString + " RESPAWNS";
+        default:
+            return timeString;
+    }
 }
 
 int PatchLayer(CGameUILayer@ Layer, const string&in mapInfoName) {
@@ -16,6 +31,7 @@ int PatchLayer(CGameUILayer@ Layer, const string&in mapInfoName) {
         + '_State.Controls.Frame_MapRankings.DataAttributeSet(\n\t\t"'
         + DATA_ATTR_NAME + '",\n\t\t"" ^ '
         + mapInfoName + '.Uid ^ "," ^ '
+        + mapInfoName + '.Type ^ "," ^ '
         + mapInfoName + '.AuthorTime ^ "," ^ '
         + mapInfoName + '.GoldTime ^ "," ^ '
         + mapInfoName + '.SilverTime ^ "," ^ '

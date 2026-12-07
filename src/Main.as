@@ -5,7 +5,7 @@ const int    FONT_SIZE           = 35;
 const int    FONT_SIZE_DELTA     = 30;
 const float  MEDAL_SIZE          = 32.0f;
 const float  MEDAL_PADDING       = 3.0f;
-const int    NB_INFOS            = 5;
+const int    NB_INFOS            = 6;
 const float  SKEW_ANGLE          = -0.21f;
 
 bool                  campaignRefreshNeeded = true;
@@ -13,6 +13,7 @@ vec2                  coords;
 vec2                  coordsDelta;
 int                   fontSize;
 int                   fontSizeDelta;
+MapType               mapType               = MapType::Race;
 float                 medalPadding;
 float                 medalSize;
 nvg::Font             nvgFont;
@@ -31,7 +32,7 @@ void Main() {
 
     InitLengths();
 
-    nvgFont = nvg::LoadFont("DroidSans-Bold.ttf");
+    nvgFont = nvg::LoadFont("Montserrat-Bold.ttf");
 
     nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_author.png", nvg::TextureFlags::GenerateMipmaps));
     nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_gold.png",   nvg::TextureFlags::GenerateMipmaps));
@@ -182,8 +183,16 @@ void Render() {
     if (false
         or infos.Length != NB_INFOS
         or infos[0].Length == 0  // uid
+        or infos[1].Length == 0  // type
     ) {
         return;
+    }
+
+    mapType = MapType::Race;
+    if (infos[1] == "TrackMania\\TM_Stunt") {
+        mapType = MapType::Stunt;
+    } else if (infos[1] == "TrackMania\\TM_Platform") {
+        mapType = MapType::Platform;
     }
 
     // Rescale to correct res if changed
@@ -195,7 +204,7 @@ void Render() {
 
     const string timeStr = cast<CGameManialinkLabel>(medalFrame.GetFirstChild("trackmania-map-rankings_label-player-time")).Value;
     // if no time is set, we draw a translucid background behind the medals for better reading
-    const bool noTime = timeStr == "";
+    const bool noTime = timeStr.Length == 0;
 
     // setting next medal
     int nextMedal = -1;  // -1 = unset, 0 = bronze, 1 = silver, 2 = gold, 3 = AT, 10 = all
@@ -207,7 +216,7 @@ void Render() {
             nextMedal = string("BSGN").IndexOf(nextMedalString);
 
         } else {
-            nextMedal = UnFormatTime(timeStr) <= Text::ParseInt(infos[1]) ? 10 : 3;
+            nextMedal = UnFormatTime(timeStr) <= Text::ParseInt(infos[2]) ? 10 : 3;
         }
     }
 
@@ -217,7 +226,7 @@ void Render() {
             nextMedalFrame.Visible = true;
             // cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl = "file://Media/Manialinks/Nadeo/Trackmania/Menus/Medals/3_Medal_Nadeo_Small.dds";
             cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl = "file://Media/Manialinks/Nadeo/Trackmania/Menus/Medals/Medal_Nadeo.dds";
-            cast<CGameManialinkLabel>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_label-medal-time")).Value = FormatTime(infos[1]);
+            cast<CGameManialinkLabel>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_label-medal-time")).Value = FormatTime(infos[2]);
 
         } else {
             nextMedalFrame.Visible = false;
@@ -249,7 +258,7 @@ void Render() {
     }
 
     for (uint i = 0; i < medals.Length; i++) {
-        DrawMedal(FormatTime(infos[medals[i] + 1]), nvgMedals[medals[i]], i, noTime);
+        DrawMedal(FormatTime(infos[medals[i] + 2]), nvgMedals[medals[i]], i, noTime);
     }
 
     if (true
@@ -263,7 +272,7 @@ void Render() {
             )
         )
     ) {
-        DrawDelta(UnFormatTime(timeStr), Text::ParseInt(infos[4 - nextMedal]));
+        DrawDelta(UnFormatTime(timeStr), Text::ParseInt(infos[5 - nextMedal]));
     }
 }
 
@@ -319,6 +328,10 @@ void DrawDelta(const int time, const int nextMedalTime) {
 
 // this part is inspired by Miss' LoadProgress and NaNInf's ChampionMedals
 void DrawMedal(const string&in str, nvg::Texture@ medal, const int medalIndex = 0, const bool drawBackground = false) {
+    nvg::FontFace(nvgFont);
+    nvg::FontSize(fontSize);
+    textWidth = nvg::TextBounds(str).x;
+
     const vec2 totalBounds = vec2(medalSize + medalPadding + textWidth, Math::Max(medalSize, textHeight));
     nvg::Translate(coords + vec2(-5.0f * medalIndex, medalIndex * spacing) - 0.5f * totalBounds);
 
@@ -353,8 +366,6 @@ void DrawMedal(const string&in str, nvg::Texture@ medal, const int medalIndex = 
     nvg::ClosePath();
 
     nvg::BeginPath();
-    nvg::FontFace(nvgFont);
-    nvg::FontSize(fontSize);
 
     nvg::Translate(vec2(medalSize + 3.0f, textHeight + totalBounds.y / 2.0f - textHeight / 2.0f));
     nvg::SkewX(SKEW_ANGLE);
@@ -397,7 +408,6 @@ void InitLengths() {
     fontSizeDelta = int(FONT_SIZE_DELTA * ys);
     nvg::FontFace(nvgFont);
     nvg::FontSize(fontSize);
-    textWidth = nvg::TextBounds("0:00.000").x;
     textHeight = 0.72f * fontSize;
     spacing = Math::Max(textHeight, medalSize) * 1.1f;
 }
