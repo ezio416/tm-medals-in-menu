@@ -7,6 +7,7 @@ const float  MEDAL_SIZE          = 32.0f;
 const float  MEDAL_PADDING       = 3.0f;
 const int    NB_INFOS            = 6;
 const float  SKEW_ANGLE          = -0.21f;
+const float  STANDARD_RATIO      = 16.0f / 9.0f;
 
 bool                  campaignRefreshNeeded = true;
 vec2                  coords;
@@ -31,7 +32,7 @@ void Main() {
 
     screenSize = Display::GetSize();
 
-    InitLengths();
+    SetValues();
 
     nvgFont = nvg::LoadFont("Montserrat-Bold.ttf");
 
@@ -184,24 +185,21 @@ void Render() {
         mapType = MapType::Platform;
     }
 
-    // Rescale to correct res if changed
     if (screenSize != Display::GetSize()) {
         screenSize = Display::GetSize();
-        InitLengths();
-        trace("Rescaling lengths");
+        SetValues();
+        trace("rescaling values");
     }
 
     const string timeStr = cast<CGameManialinkLabel>(medalFrame.GetFirstChild("trackmania-map-rankings_label-player-time")).Value;
-    // if no time is set, we draw a translucid background behind the medals for better reading
     const bool noTime = timeStr.Length == 0;
 
     int nextMedal = -1;  // -1 = unset, 0 = bronze, 1 = silver, 2 = gold, 3 = AT, 10 = all
     auto nextMedalFrame = cast<CGameManialinkFrame>(medalFrame.GetFirstChild("trackmania-map-rankings_frame-next-medal"));
     if (!noTime) {
         if (nextMedalFrame.Visible) {
-            string img = cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl;
-            string nextMedalString = img.SubStr(img.IndexOf("Medal_") + 6, 1);
-            nextMedal = string("BSGN").IndexOf(nextMedalString);
+            const string img = cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl;
+            nextMedal = string("BSGN").IndexOf(img.SubStr(img.IndexOf("Medal_") + 6, 1));
 
         } else {
             if (mapType == MapType::Stunt) {
@@ -421,33 +419,4 @@ void DrawMedal(
 
     nvg::ClosePath();
     nvg::ResetTransform();
-}
-
-void InitLengths() {
-    const float w = Display::GetWidth();
-    const float h = Display::GetHeight();
-    float xs = w / 1920.0f;
-    float ys = h / 1080.0f;
-
-    if (w / h < 16.0f / 9.0f) {
-        ys = xs;
-    } else if (w / h > 16.0f / 9.0f) {
-        xs = ys;
-    }
-
-    const vec2 scaling = vec2(xs, ys);
-    const vec2 newCenter = vec2(w / 2.0f, h / 2.0f);
-
-    coords = CENTER_COORDS * scaling + newCenter;
-    coordsDeltaRace = CENTER_COORDS_DELTA * scaling + newCenter;
-    coordsDeltaStuntPlatform = (CENTER_COORDS_DELTA + vec2(65.0f, 0.0f)) * scaling + newCenter;
-    medalSize = MEDAL_SIZE * xs;
-    medalPadding = MEDAL_PADDING * xs;
-
-    fontSize = int(FONT_SIZE * ys);
-    fontSizeDelta = int(FONT_SIZE_DELTA * ys);
-    nvg::FontFace(nvgFont);
-    nvg::FontSize(fontSize);
-    textHeight = 0.72f * fontSize;
-    spacing = Math::Max(textHeight, medalSize) * 1.1f;
 }

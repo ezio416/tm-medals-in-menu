@@ -150,6 +150,32 @@ void PatchLayersAsync() {
     }
 }
 
+void SetValues() {
+    const vec2  size      = Display::GetSize();
+    const vec2  newCenter = size * 0.5f;
+    const float ratio     = size.x / size.y;
+    float       xs        = size.x / 1920.0f;
+    float       ys        = size.y / 1080.0f;
+
+    if (ratio < STANDARD_RATIO) {
+        ys = xs;
+    } else if (ratio > STANDARD_RATIO) {
+        xs = ys;
+    }
+
+    const vec2 scaling = vec2(xs, ys);
+
+    coords                   = CENTER_COORDS * scaling + newCenter;
+    coordsDeltaRace          = CENTER_COORDS_DELTA * scaling + newCenter;
+    coordsDeltaStuntPlatform = (CENTER_COORDS_DELTA + vec2(65.0f, 0.0f)) * scaling + newCenter;
+    medalSize                = MEDAL_SIZE * xs;
+    medalPadding             = MEDAL_PADDING * xs;
+    fontSize                 = int(FONT_SIZE * ys);
+    fontSizeDelta            = int(FONT_SIZE_DELTA * ys);
+    textHeight               = fontSize * 0.72f;
+    spacing                  = Math::Max(textHeight, medalSize) * 1.1f;
+}
+
 int64 UnFormatTime(const string&in formattedString) {
     switch (mapType) {
         case MapType::Race:
