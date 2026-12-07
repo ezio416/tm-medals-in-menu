@@ -9,37 +9,37 @@ const int    NB_INFOS         = 6;
 const float  SKEW_ANGLE       = -0.21f;
 const float  STANDARD_RATIO   = 16.0f / 9.0f;
 
-bool                  campaignRefreshNeeded = true;
-vec2                  coords;
-vec2                  coordsDeltaRace;
-vec2                  coordsDeltaStuntPlatform;
-int                   fontSize;
-int                   fontSizeDelta;
-MwFastBuffer<wstring> layerRefreshData;
-MapType               mapType               = MapType::Race;
-float                 medalPadding;
-float                 medalSize;
-nvg::Font             nvgFont;
-nvg::Texture@[]       nvgMedals;
-vec2                  screenSize;
-float                 spacing;
-float                 textHeight;
-float                 textWidth;
-bool                  totdRefreshNeeded     = true;
+bool                  g_campaignRefreshNeeded = true;
+vec2                  g_coords;
+vec2                  g_coordsDeltaRace;
+vec2                  g_coordsDeltaStuntPlatform;
+int                   g_fontSize;
+int                   g_fontSizeDelta;
+MwFastBuffer<wstring> g_layerRefreshData;
+MapType               g_mapType               = MapType::Race;
+float                 g_medalPadding;
+float                 g_medalSize;
+nvg::Font             g_nvgFont;
+nvg::Texture@[]       g_nvgMedals;
+vec2                  g_screenSize;
+float                 g_spacing;
+float                 g_textHeight;
+float                 g_textWidth;
+bool                  g_totdRefreshNeeded     = true;
 
 void Main() {
-    layerRefreshData.Add("Router_EnteringRoute");
+    g_layerRefreshData.Add("Router_EnteringRoute");
 
-    screenSize = Display::GetSize();
+    g_screenSize = Display::GetSize();
 
     SetValues();
 
-    nvgFont = nvg::LoadFont("Montserrat-Bold.ttf");
+    g_nvgFont = nvg::LoadFont("Montserrat-Bold.ttf");
 
-    nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_author.png", nvg::TextureFlags::GenerateMipmaps));
-    nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_gold.png",   nvg::TextureFlags::GenerateMipmaps));
-    nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_silver.png", nvg::TextureFlags::GenerateMipmaps));
-    nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_bronze.png", nvg::TextureFlags::GenerateMipmaps));
+    g_nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_author.png", nvg::TextureFlags::GenerateMipmaps));
+    g_nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_gold.png",   nvg::TextureFlags::GenerateMipmaps));
+    g_nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_silver.png", nvg::TextureFlags::GenerateMipmaps));
+    g_nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_bronze.png", nvg::TextureFlags::GenerateMipmaps));
 
     PatchLayersAsync();
 }
@@ -48,7 +48,7 @@ void Render() {
     auto App = cast<CTrackMania>(GetApp());
 
     if (false
-        or layerRefreshData.Length == 0
+        or g_layerRefreshData.Length == 0
         or App.CurrentPlayground !is null
         or App.Editor !is null
         or App.RootMap !is null
@@ -103,32 +103,32 @@ void Render() {
             }
 
         } else if (pageName.Contains("Page_CampaignDisplay")) {
-            if (campaignRefreshNeeded) {
+            if (g_campaignRefreshNeeded) {
                 warn("refreshing campaign page");
 
                 App.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(
                     Layer,
                     "Router_AddPendingEvent",
-                    layerRefreshData
+                    g_layerRefreshData
                 );
 
-                campaignRefreshNeeded = false;
+                g_campaignRefreshNeeded = false;
             }
 
             @CampaignDisplay = Layer;
             break;
 
         } else if (pageName.Contains("Page_MonthlyCampaignDisplay")) {
-            if (totdRefreshNeeded) {
+            if (g_totdRefreshNeeded) {
                 warn("refreshing totd page");
 
                 App.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(
                     Layer,
                     "Router_AddPendingEvent",
-                    layerRefreshData
+                    g_layerRefreshData
                 );
 
-                totdRefreshNeeded = false;
+                g_totdRefreshNeeded = false;
             }
 
             @CampaignDisplay = Layer;
@@ -182,15 +182,16 @@ void Render() {
         return;
     }
 
-    mapType = MapType::Race;
+    g_mapType = MapType::Race;
     if (infos[1] == "TrackMania\\TM_Stunt") {
-        mapType = MapType::Stunt;
+        g_mapType = MapType::Stunt;
     } else if (infos[1] == "TrackMania\\TM_Platform") {
-        mapType = MapType::Platform;
+        g_mapType = MapType::Platform;
     }
 
-    if (screenSize != Display::GetSize()) {
-        screenSize = Display::GetSize();
+    const vec2 screenSize = Display::GetSize();
+    if (g_screenSize != screenSize) {
+        g_screenSize = screenSize;
         SetValues();
         trace("rescaling values");
     }
@@ -212,7 +213,7 @@ void Render() {
             next = NextMedal(string("BSGN").IndexOf(img.SubStr(img.IndexOf("Medal_") + 6, 1)));
 
         } else {
-            if (mapType == MapType::Stunt) {
+            if (g_mapType == MapType::Stunt) {
                 next = UnFormatTime(timeStr) >= Text::ParseInt(infos[2]) ? NextMedal::All : NextMedal::Author;
             } else {
                 next = UnFormatTime(timeStr) <= Text::ParseInt(infos[2]) ? NextMedal::All : NextMedal::Author;
@@ -279,9 +280,9 @@ void Render() {
             and dimIfBeaten
             and next > int(reverseMedalOrder ? i : medals.Length - 1 - i)
         ) {
-            DrawMedal(FormatTime(infos[medals[i] + 2]), nvgMedals[medals[i]], i, noTime, true);
+            DrawMedal(FormatTime(infos[medals[i] + 2]), g_nvgMedals[medals[i]], i, noTime, true);
         } else {
-            DrawMedal(FormatTime(infos[medals[i] + 2]), nvgMedals[medals[i]], i, noTime);
+            DrawMedal(FormatTime(infos[medals[i] + 2]), g_nvgMedals[medals[i]], i, noTime);
         }
     }
 
@@ -299,7 +300,7 @@ void Render() {
             DrawDelta(UnFormatTime(timeStr), Text::ParseInt(infos[5 - next]));
 
         } else if (true
-            and mapType == MapType::Stunt
+            and g_mapType == MapType::Stunt
             and nextMedalForBronzeUnplayed
         ) {
             DrawDelta(UnFormatTime(timeStr), Text::ParseInt(infos[5]));
