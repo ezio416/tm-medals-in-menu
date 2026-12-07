@@ -16,6 +16,9 @@ bool reverseMedalOrder = false;
 [Setting category="Menu" name="Hide medal if beaten"]
 bool hideIfBeaten = true;
 
+[Setting category="Menu" name="Dim medal if beaten" enableif="!hideIfBeaten"]
+bool dimIfBeaten = false;
+
 
 [Setting category="Next Medal" name="Show for Author medal"]
 bool nextMedalForAuthor = true;

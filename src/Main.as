@@ -266,7 +266,15 @@ void Render() {
     }
 
     for (uint i = 0; i < medals.Length; i++) {
-        DrawMedal(FormatTime(infos[medals[i] + 2]), nvgMedals[medals[i]], i, noTime);
+        if (true
+            and !hideIfBeaten
+            and dimIfBeaten
+            and nextMedal > (reverseMedalOrder ? i : medals.Length - 1 - i)
+        ) {
+            DrawMedal(FormatTime(infos[medals[i] + 2]), nvgMedals[medals[i]], i, noTime, true);
+        } else {
+            DrawMedal(FormatTime(infos[medals[i] + 2]), nvgMedals[medals[i]], i, noTime);
+        }
     }
 
     if (true
@@ -352,7 +360,13 @@ void DrawDelta(const int time, const int nextMedalTime) {
 }
 
 // this part is inspired by Miss' LoadProgress and NaNInf's ChampionMedals
-void DrawMedal(const string&in str, nvg::Texture@ medal, const int medalIndex = 0, const bool drawBackground = false) {
+void DrawMedal(
+    const string&in str,
+    nvg::Texture@   medal,
+    const int       medalIndex     = 0,
+    const bool      drawBackground = false,
+    const bool      dim            = false
+) {
     nvg::FontFace(nvgFont);
     nvg::FontSize(fontSize);
     textWidth = nvg::TextBounds(str).x;
@@ -401,7 +415,7 @@ void DrawMedal(const string&in str, nvg::Texture@ medal, const int medalIndex = 
         nvg::Text(vec2(3.0f), str);
     }
 
-    nvg::FillColor(vec4(1.0f));
+    nvg::FillColor(vec4(dim ? 0.5f : 1.0f));
     nvg::FontBlur(0.0f);
     nvg::Text(vec2(), str);
 
