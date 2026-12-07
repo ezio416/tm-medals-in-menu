@@ -17,7 +17,7 @@ bool reverseMedalOrder = false;
 bool hideIfBeaten = true;
 
 
-[Setting category="Next Medal" name="Next Medal for Author" description="Enables the \"Next Medal\" feature for Author Medal"]
+[Setting category="Next Medal" name="Show for Author medal"]
 bool nextMedalForAuthor = true;
 
 [Setting category="Next Medal" name="Hide medal if already shown in Next Medal"]
@@ -39,5 +39,5 @@ DeltaColor deltaColor = DeltaColor::RedYellowGreen;
 [Setting category="Misc" name="Relative Delta Color" description="Adapt color to medal time (instead of absolute values: yellow if delta < .5, green if <.1)"]
 bool relativeDeltaColor = true;
 
-[Setting category="Misc" name="Shadows" description="Couldn't decide if it looks better with or without shadows, so it's up to you."]
+[Setting category="Misc" name="Shadows"]
 bool shadows = true;
