@@ -225,16 +225,15 @@ void Render() {
     }
 
     // next medal for AT
-    if (nextMedal == 3) {
-        if (nextMedalForAuthor) {
-            nextMedalFrame.Visible = true;
-            // cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl = "file://Media/Manialinks/Nadeo/Trackmania/Menus/Medals/3_Medal_Nadeo_Small.dds";
-            cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl = "file://Media/Manialinks/Nadeo/Trackmania/Menus/Medals/Medal_Nadeo.dds";
-            cast<CGameManialinkLabel>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_label-medal-time")).Value = FormatTime(infos[2]);
-
-        } else {
-            nextMedalFrame.Visible = false;
-        }
+    if (true
+        and nextMedal == 3
+        and nextMedalForAuthor
+    ) {
+        nextMedalFrame.Visible = true;
+        cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl
+            = "file://Media/Manialinks/Nadeo/Trackmania/Menus/Medals/Medal_Nadeo.dds";
+        cast<CGameManialinkLabel>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_label-medal-time")).Value
+            = FormatTime(infos[2]);
     }
 
     // select medals to draw
