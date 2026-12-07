@@ -2,9 +2,9 @@ const vec2   CENTER_COORDS          = vec2(620.0f, 183.0f);
 const vec2   CENTER_COORDS_DELTA    = vec2(680.0f, 340.0f);
 const int    FONT_SIZE              = 35;
 const int    FONT_SIZE_DELTA        = 30;
-const int    NB_INFOS_EXPECTED      = 5;
 const float  MEDAL_SIZE             = 32.0f;
 const float  MEDAL_PADDING          = 3.0f;
+const int    NB_INFOS_EXPECTED      = 5;
 const string PATCHED_DATA_ATTR_NAME = "patchedcustommedalinfo";
 const float  SKEW_ANGLE             = -0.21f;
 
