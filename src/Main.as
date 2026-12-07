@@ -148,7 +148,9 @@ void Render() {
         return;
     }
 
-    auto locked = cast<CGameManialinkQuad>(CampaignDisplay.LocalPage.GetFirstChild("trackmania-map-rankings_quad-lock"));
+    auto locked = cast<CGameManialinkQuad>(
+        CampaignDisplay.LocalPage.GetFirstChild("trackmania-map-rankings_quad-lock")
+    );
     if (true
         and locked !is null
         and locked.Visible
@@ -156,7 +158,9 @@ void Render() {
         return;
     }
 
-    auto medalFrame = cast<CGameManialinkFrame>(CampaignDisplay.LocalPage.GetFirstChild("trackmania-map-rankings_frame-medal"));
+    auto medalFrame = cast<CGameManialinkFrame>(
+        CampaignDisplay.LocalPage.GetFirstChild("trackmania-map-rankings_frame-medal")
+    );
     if (false
         or medalFrame is null
         or !medalFrame.Visible
@@ -191,14 +195,20 @@ void Render() {
         trace("rescaling values");
     }
 
-    const string timeStr = cast<CGameManialinkLabel>(medalFrame.GetFirstChild("trackmania-map-rankings_label-player-time")).Value;
+    const string timeStr = cast<CGameManialinkLabel>(
+        medalFrame.GetFirstChild("trackmania-map-rankings_label-player-time")
+    ).Value;
     const bool noTime = timeStr.Length == 0;
 
     NextMedal next = NextMedal::Unset;
-    auto nextMedalFrame = cast<CGameManialinkFrame>(medalFrame.GetFirstChild("trackmania-map-rankings_frame-next-medal"));
+    auto nextMedalFrame = cast<CGameManialinkFrame>(
+        medalFrame.GetFirstChild("trackmania-map-rankings_frame-next-medal")
+    );
     if (!noTime) {
         if (nextMedalFrame.Visible) {
-            const string img = cast<CGameManialinkQuad>(nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")).ImageUrl;
+            const string img = cast<CGameManialinkQuad>(
+                nextMedalFrame.GetFirstChild("trackmania-map-rankings_quad-medal")
+            ).ImageUrl;
             next = NextMedal(string("BSGN").IndexOf(img.SubStr(img.IndexOf("Medal_") + 6, 1)));
 
         } else {
