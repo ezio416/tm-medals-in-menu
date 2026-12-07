@@ -1,6 +1,6 @@
 const vec2   CENTER_COORDS       = vec2(620.0f, 183.0f);
 const vec2   CENTER_COORDS_DELTA = vec2(680.0f, 340.0f);
-const string DATA_ATTR_NAME      = "patchedcustommedalinfo";
+const string DATA_ATTR_NAME      = "MedalsInMenuData";
 const int    FONT_SIZE           = 35;
 const int    FONT_SIZE_DELTA     = 30;
 const float  MEDAL_SIZE          = 32.0f;
@@ -8,32 +8,37 @@ const float  MEDAL_PADDING       = 3.0f;
 const int    NB_INFOS            = 5;
 const float  SKEW_ANGLE          = -0.21f;
 
-bool            campaignRefreshNeeded = true;
-vec2            coords;
-vec2            coordsDelta;
-int             fontSize;
-int             fontSizeDelta;
-float           medalPadding;
-float           medalSize;
-nvg::Font       nvgFont;
-nvg::Texture@[] nvgMedals;
-vec2            screenSize;
-float           spacing;
-float           textHeight;
-float           textWidth;
-bool            totdRefreshNeeded     = true;
+bool                  campaignRefreshNeeded = true;
+vec2                  coords;
+vec2                  coordsDelta;
+int                   fontSize;
+int                   fontSizeDelta;
+float                 medalPadding;
+float                 medalSize;
+nvg::Font             nvgFont;
+nvg::Texture@[]       nvgMedals;
+vec2                  screenSize;
+float                 spacing;
+float                 textHeight;
+float                 textWidth;
+bool                  totdRefreshNeeded     = true;
+MwFastBuffer<wstring> layerRefreshData;
 
 void Main() {
-    FindAndPatchLayersAsync();
+    layerRefreshData.Add("Router_EnteringRoute");
 
     screenSize = Display::GetSize();
+
     InitLengths();
 
     nvgFont = nvg::LoadFont("DroidSans-Bold.ttf");
+
     nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_author.png", nvg::TextureFlags::GenerateMipmaps));
     nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_gold.png",   nvg::TextureFlags::GenerateMipmaps));
     nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_silver.png", nvg::TextureFlags::GenerateMipmaps));
     nvgMedals.InsertLast(nvg::LoadTexture("assets/medal_bronze.png", nvg::TextureFlags::GenerateMipmaps));
+
+    PatchLayersAsync();
 }
 
 void OnSettingsChanged() {
@@ -47,73 +52,104 @@ void OnSettingsChanged() {
         UI::ShowNotification(
             "Warning: Too many medals",
             "Displaying 4 medals conflicts with 'Next Medal' message.",
-            vec4(0.4f, 0.0f, 0.0f, 1.0f),
-            2000
+            vec4(0.4f, 0.0f, 0.0f, 1.0f)
         );
     }
 }
 
 void Render() {
-    // most of the UI checks here come from NaNInf's ChampionMedals
     auto App = cast<CTrackMania>(GetApp());
+
     if (false
-        or App.Network.ClientManiaAppPlayground !is null
+        or layerRefreshData.Length == 0
+        or App.CurrentPlayground !is null
+        or App.Editor !is null
+        or App.RootMap !is null
+        or App.MenuManager is null
         or App.MenuManager.MenuCustom_CurrentManiaApp is null
-        or (true
-            and App.LoadProgress !is null
-            and App.LoadProgress.State != NGameLoadProgress::EState::Disabled
-        )
+        or App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length == 0
     ) {
         return;
     }
 
-    CGameUILayer@ mainUILayer;
-    CGameUILayer@ reportLayer;
-    for (uint i = 0; i < App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length; i++){
-        CGameUILayer@ Layer = App.MenuManager.MenuCustom_CurrentManiaApp.UILayers[i];
-        if (!Layer.IsVisible) {
+    int start, end;
+    string pageName;
+    CGameUILayer@ Layer;
+
+    CGameUILayer@ CampaignDisplay;
+
+    for (uint i = 0; i < App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length; i++) {
+        @Layer = App.MenuManager.MenuCustom_CurrentManiaApp.UILayers[i];
+        if (false
+            or Layer is null
+            or Layer.LocalPage is null
+            or !Layer.IsVisible
+            or Layer.Type != CGameUILayer::EUILayerType::Normal
+            or Layer.ManialinkPageUtf8.Length == 0
+        ) {
             continue;
         }
 
-        string header = Layer.ManialinkPageUtf8.SubStr(0, 100);
-        if (header.IndexOf('"Overlay_ReportSystem"') != -1) {
-            @reportLayer = Layer;
+        start = Layer.ManialinkPageUtf8.IndexOf("<");
+        end = Layer.ManialinkPageUtf8.IndexOf(">");
+        if (false
+            or start == -1
+            or end == -1
+            or end <= start + 1
+        ) {
+            continue;
         }
 
-        if (header.IndexOf('"Page_CampaignDisplay"') != -1) {
-            @mainUILayer = Layer;
+        pageName = Layer.ManialinkPageUtf8.SubStr(start + 1, end - start - 1);
+
+        if (pageName.Contains("Overlay_ReportSystem")) {
+            auto report = cast<CGameManialinkFrame>(Layer.LocalPage.GetFirstChild("frame-report-system"));
+            if (true
+                and report !is null
+                and report.Visible
+            ) {
+                return;
+            }
+
+        } else if (pageName.Contains("Page_CampaignDisplay")) {
             if (campaignRefreshNeeded) {
-                RefreshPage(App, Layer);
+                warn("refreshing campaign page");
+
+                App.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(
+                    Layer,
+                    "Router_AddPendingEvent",
+                    layerRefreshData
+                );
+
                 campaignRefreshNeeded = false;
             }
-            break;
-        }
 
-        if (header.IndexOf('"Page_MonthlyCampaignDisplay"') != -1) {
-            @mainUILayer = Layer;
+            @CampaignDisplay = Layer;
+            break;
+
+        } else if (pageName.Contains("Page_MonthlyCampaignDisplay")) {
             if (totdRefreshNeeded) {
-                RefreshPage(App, Layer);
+                warn("refreshing totd page");
+
+                App.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(
+                    Layer,
+                    "Router_AddPendingEvent",
+                    layerRefreshData
+                );
+
                 totdRefreshNeeded = false;
             }
+
+            @CampaignDisplay = Layer;
             break;
         }
     }
 
-    if (mainUILayer is null) {
+    if (CampaignDisplay is null) {
         return;
     }
 
-    if (reportLayer !is null) {
-        auto reportFrame = cast<CGameManialinkFrame>(reportLayer.LocalPage.GetFirstChild("frame-report-system"));
-        if (true
-            and reportFrame !is null
-            and reportFrame.Visible
-        ) {
-            return;
-        }
-    }
-
-    auto profileFrame = cast<CGameManialinkFrame>(mainUILayer.LocalPage.GetFirstChild("frame-profile"));
+    auto profileFrame = cast<CGameManialinkFrame>(CampaignDisplay.LocalPage.GetFirstChild("frame-profile"));
     if (true
         and profileFrame !is null
         and profileFrame.Visible
@@ -121,7 +157,7 @@ void Render() {
         return;
     }
 
-    auto locked = cast<CGameManialinkQuad>(mainUILayer.LocalPage.GetFirstChild("trackmania-map-rankings_quad-lock"));
+    auto locked = cast<CGameManialinkQuad>(CampaignDisplay.LocalPage.GetFirstChild("trackmania-map-rankings_quad-lock"));
     if (true
         and locked !is null
         and locked.Visible
@@ -129,7 +165,7 @@ void Render() {
         return;
     }
 
-    auto medalFrame = cast<CGameManialinkFrame>(mainUILayer.LocalPage.GetFirstChild("trackmania-map-rankings_frame-medal"));
+    auto medalFrame = cast<CGameManialinkFrame>(CampaignDisplay.LocalPage.GetFirstChild("trackmania-map-rankings_frame-medal"));
     if (false
         or medalFrame is null
         or !medalFrame.Visible
@@ -137,7 +173,7 @@ void Render() {
         return;
     }
 
-    auto mapRankingsFrame = cast<CGameManialinkFrame>(mainUILayer.LocalPage.GetFirstChild("frame-map-rankings"));
+    auto mapRankingsFrame = cast<CGameManialinkFrame>(CampaignDisplay.LocalPage.GetFirstChild("frame-map-rankings"));
     if (mapRankingsFrame is null) {
         return;
     }
@@ -337,87 +373,6 @@ void DrawMedal(const string&in str, nvg::Texture@ medal, const int medalIndex = 
     nvg::ResetTransform();
 }
 
-void FindAndPatchLayersAsync() {
-    auto App = cast<CTrackMania>(GetApp());
-
-    while (false
-        or App.MenuManager is null
-        or App.MenuManager.MenuCustom_CurrentManiaApp is null
-        or App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length < 40
-    ) {
-        yield();
-    }
-
-    int start, end;
-    string pageName;
-
-    uint patched = 0;
-
-    for (uint i = 0; i < App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length; i++) {
-        if (patched >= 2) {
-            break;
-        }
-
-        CGameUILayer@ Layer = App.MenuManager.MenuCustom_CurrentManiaApp.UILayers[i];
-        if (false
-            or Layer is null
-            or Layer.LocalPage is null
-            or Layer.IsVisible  // patching will fail if layer is visible
-            or Layer.Type != CGameUILayer::EUILayerType::Normal
-            or Layer.ManialinkPageUtf8.Length == 0
-        ) {
-            continue;
-        }
-
-        start = Layer.ManialinkPageUtf8.IndexOf("<");
-        end = Layer.ManialinkPageUtf8.IndexOf(">");
-        if (false
-            or start == -1
-            or end == -1
-            or end <= start + 1
-        ) {
-            continue;
-        }
-
-        pageName = Layer.ManialinkPageUtf8.SubStr(start + 1, end - start - 1);
-
-        if (pageName.Contains("Page_CampaignDisplay")) {
-            switch (PatchLayer(Layer, "MapData")) {
-                case -2:
-                    trace("campaign layer already patched");
-                    break;
-                case -1:
-                    warn("failed patching campaign layer");
-                    break;
-                default:
-                    print("patched campaign layer");
-                    patched++;
-            }
-
-        } else if (pageName.Contains("Page_MonthlyCampaignDisplay")) {
-            switch (PatchLayer(Layer, "_DailyMap.Map")) {
-                case -2:
-                    trace("totd layer already patched");
-                    break;
-                case -1:
-                    warn("failed patching totd layer");
-                    break;
-                default:
-                    print("patched totd layer");
-                    patched++;
-            }
-        }
-    }
-
-    if (patched < 2) {
-        warn("patched " + patched + " layers (expected to do 2)");
-    }
-}
-
-string FormatTime(const string&in timeString) {
-    return Time::Format(Text::ParseInt(timeString));
-}
-
 void InitLengths() {
     float w = Display::GetWidth();
     float h = Display::GetHeight();
@@ -445,40 +400,4 @@ void InitLengths() {
     textWidth = nvg::TextBounds("0:00.000").x;
     textHeight = 0.72f * fontSize;
     spacing = Math::Max(textHeight, medalSize) * 1.1f;
-}
-
-int PatchLayer(CGameUILayer@ Layer, const string&in mapInfoName) {
-    if (Layer.ManialinkPageUtf8.IndexOf(DATA_ATTR_NAME) != -1) {
-        return -2;
-    }
-
-    int index = Layer.ManialinkPageUtf8.IndexOf("Trackmania_MapRankings::UpdateMapRanking");
-    if (index == -1) {
-        return -1;
-    }
-
-    Layer.ManialinkPageUtf8 = Layer.ManialinkPageUtf8.SubStr(0, index)
-        + "/// added by 'Medals In Menu' Openplanet plugin\n"
-        + '\t_State.Controls.Frame_MapRankings.DataAttributeSet(\n\t\t"'
-        + DATA_ATTR_NAME + '",\n\t\t"" ^ '
-        + mapInfoName + '.Uid ^ "," ^ '
-        + mapInfoName + '.AuthorTime ^ "," ^ '
-        + mapInfoName + '.GoldTime ^ "," ^ '
-        + mapInfoName + '.SilverTime ^ "," ^ '
-        + mapInfoName + ".BronzeTime\n\t);\n\n\t"
-        + Layer.ManialinkPageUtf8.SubStr(index, Layer.ManialinkPageUtf8.Length - index)
-    ;
-
-    return index;
-}
-
-// Triggers refresh of the ML page. If we don't do this, the page only loads properly on the second render ILOVEMANIALINKPAGES
-void RefreshPage(CTrackMania@ App, CGameUILayer@ Layer) {
-    MwFastBuffer<wstring> Data;
-    Data.Add("Router_EnteringRoute");
-    App.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(Layer, "Router_AddPendingEvent", Data);
-}
-
-int UnFormatTime(const string&in formattedString) {
-    return Time::ParseRelativeTime(formattedString);
 }
