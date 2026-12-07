@@ -193,9 +193,9 @@ void Render() {
         trace("Rescaling lengths");
     }
 
-    string timeStr = cast<CGameManialinkLabel>(medalFrame.GetFirstChild("trackmania-map-rankings_label-player-time")).Value;
+    const string timeStr = cast<CGameManialinkLabel>(medalFrame.GetFirstChild("trackmania-map-rankings_label-player-time")).Value;
     // if no time is set, we draw a translucid background behind the medals for better reading
-    bool noTime = timeStr == "";
+    const bool noTime = timeStr == "";
 
     // setting next medal
     int nextMedal = -1;  // -1 = unset, 0 = bronze, 1 = silver, 2 = gold, 3 = AT, 10 = all
@@ -226,7 +226,7 @@ void Render() {
 
     // select medals to draw
     int[] medals;
-    bool[] medalsToShow = { showBronze, showSilver, showGold, showAuthor };
+    const bool[] medalsToShow = { showBronze, showSilver, showGold, showAuthor };
     for (int i = 3; i >= 0; i--) {
         if (true
             and medalsToShow[i]
@@ -268,8 +268,8 @@ void Render() {
 }
 
 void DrawDelta(const int time, const int nextMedalTime) {
-    int delta = time - nextMedalTime;
-    string str = "+" + Time::Format(delta);
+    const int delta = time - nextMedalTime;
+    const string str = "+" + Time::Format(delta);
 
     nvg::BeginPath();
     nvg::FontFace(nvgFont);
@@ -319,19 +319,19 @@ void DrawDelta(const int time, const int nextMedalTime) {
 
 // this part is inspired by Miss' LoadProgress and NaNInf's ChampionMedals
 void DrawMedal(const string&in str, nvg::Texture@ medal, const int medalIndex = 0, const bool drawBackground = false) {
-    vec2 totalBounds = vec2(medalSize + medalPadding + textWidth, Math::Max(medalSize, textHeight));
+    const vec2 totalBounds = vec2(medalSize + medalPadding + textWidth, Math::Max(medalSize, textHeight));
     nvg::Translate(coords + vec2(-5.0f * medalIndex, medalIndex * spacing) - 0.5f * totalBounds);
 
     if (drawBackground) {
         nvg::BeginPath();
-        vec2 bgBounds = totalBounds + vec2(nvg::TextBounds(str).x - textWidth, 0.0f);
+        const vec2 bgBounds = totalBounds + vec2(nvg::TextBounds(str).x - textWidth, 0.0f);
         nvg::FillPaint(nvg::BoxGradient(0.1f * bgBounds, 0.9f * bgBounds, 5.0f, 30.0f, vec4(vec3(), 0.7f), vec4()));
         nvg::Fill();
         nvg::ClosePath();
     }
 
-    vec2 medalPos = vec2(0.0f, totalBounds.y / 2.0f - medalSize / 2.0f);
-    vec2 medalBounds = vec2(medalSize);
+    const vec2 medalPos = vec2(0.0f, totalBounds.y / 2.0f - medalSize / 2.0f);
+    const vec2 medalBounds = vec2(medalSize);
 
     if (shadows) {
         nvg::BeginPath();
@@ -374,8 +374,8 @@ void DrawMedal(const string&in str, nvg::Texture@ medal, const int medalIndex = 
 }
 
 void InitLengths() {
-    float w = Display::GetWidth();
-    float h = Display::GetHeight();
+    const float w = Display::GetWidth();
+    const float h = Display::GetHeight();
     float xs = w / 1920.0f;
     float ys = h / 1080.0f;
 
@@ -385,8 +385,8 @@ void InitLengths() {
         xs = ys;
     }
 
-    vec2 scaling = vec2(xs, ys);
-    vec2 newCenter = vec2(w / 2.0f, h / 2.0f);
+    const vec2 scaling = vec2(xs, ys);
+    const vec2 newCenter = vec2(w / 2.0f, h / 2.0f);
 
     coords = CENTER_COORDS * scaling + newCenter;
     coordsDelta = CENTER_COORDS_DELTA * scaling + newCenter;
