@@ -24,31 +24,30 @@ float           textWidth;
 bool            totdRefreshNeeded      = true;
 
 void Main() {
-    auto app = cast<CTrackMania>(GetApp());
+    auto App = cast<CTrackMania>(GetApp());
 
     while (false
-        or app.MenuManager is null
-        or app.MenuManager.MenuCustom_CurrentManiaApp is null
-        or app.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length <40
+        or App.MenuManager is null
+        or App.MenuManager.MenuCustom_CurrentManiaApp is null
+        or App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length < 40
     ) {
         yield();
     }
 
-    MwFastBuffer<CGameUILayer@> uiLayers = app.MenuManager.MenuCustom_CurrentManiaApp.UILayers;
-    for (uint i = 0; i < uiLayers.Length; i++) {
-        CGameUILayer@ uiLayer = uiLayers[i];
-        string header = uiLayer.ManialinkPageUtf8.SubStr(0, 100);
+    for (uint i = 0; i < App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length; i++) {
+        CGameUILayer@ Layer = App.MenuManager.MenuCustom_CurrentManiaApp.UILayers[i];
+        string header = Layer.ManialinkPageUtf8.SubStr(0, 100);
 
         if (true
-            and header.IndexOf("\"Page_CampaignDisplay\"") != -1
-            and PatchCampaignLayer(uiLayer) == -1
+            and header.IndexOf('"Page_CampaignDisplay"') != -1
+            and PatchCampaignLayer(Layer) == -1
         ) {
             print("Campaign patch failed!");
         }
 
         if (true
-            and header.IndexOf("\"Page_MonthlyCampaignDisplay\"") != -1
-            and PatchTotdLayer(uiLayer) == -1
+            and header.IndexOf('"Page_MonthlyCampaignDisplay"') != -1
+            and PatchTotdLayer(Layer) == -1
         ) {
             print("Totd patch failed!");
         }
@@ -74,7 +73,7 @@ void OnSettingsChanged() {
     ) {
         UI::ShowNotification(
             "Warning: Too many medals",
-            "Displaying 4 medals conflicts with \"Next Medal\" message.",
+            "Displaying 4 medals conflicts with 'Next Medal' message.",
             vec4(0.4f, 0.0f, 0.0f, 1.0f),
             2000
         );
@@ -83,46 +82,44 @@ void OnSettingsChanged() {
 
 void Render() {
     // most of the UI checks here come from NaNInf's ChampionMedals
-    auto app = cast<CTrackMania>(GetApp());
+    auto App = cast<CTrackMania>(GetApp());
     if (false
-        or app.Network.ClientManiaAppPlayground !is null
-        or app.MenuManager.MenuCustom_CurrentManiaApp is null
+        or App.Network.ClientManiaAppPlayground !is null
+        or App.MenuManager.MenuCustom_CurrentManiaApp is null
         or (true
-            and app.LoadProgress !is null
-            and app.LoadProgress.State != NGameLoadProgress::EState::Disabled
+            and App.LoadProgress !is null
+            and App.LoadProgress.State != NGameLoadProgress::EState::Disabled
         )
     ) {
         return;
     }
 
-    // we first check if Campaign or Totd page is visible
-    MwFastBuffer<CGameUILayer@> uiLayers = app.MenuManager.MenuCustom_CurrentManiaApp.UILayers;
     CGameUILayer@ mainUILayer;
     CGameUILayer@ reportLayer;
-    for (uint i = 0; i < uiLayers.Length; i++){
-        CGameUILayer@ uiLayer = uiLayers[i];
-        if (!uiLayer.IsVisible) {
+    for (uint i = 0; i < App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length; i++){
+        CGameUILayer@ Layer = App.MenuManager.MenuCustom_CurrentManiaApp.UILayers[i];
+        if (!Layer.IsVisible) {
             continue;
         }
 
-        string header = uiLayer.ManialinkPageUtf8.SubStr(0, 100);
-        if (header.IndexOf("\"Overlay_ReportSystem\"") != -1) {
-            @reportLayer = uiLayer;
+        string header = Layer.ManialinkPageUtf8.SubStr(0, 100);
+        if (header.IndexOf('"Overlay_ReportSystem"') != -1) {
+            @reportLayer = Layer;
         }
 
-        if (header.IndexOf("\"Page_CampaignDisplay\"") != -1) {
-            @mainUILayer = uiLayer;
-            if (campaignRefreshNeeded) {  // ML page needs refresh upon first display
-                RefreshPage(app, uiLayer);
+        if (header.IndexOf('"Page_CampaignDisplay"') != -1) {
+            @mainUILayer = Layer;
+            if (campaignRefreshNeeded) {
+                RefreshPage(App, Layer);
                 campaignRefreshNeeded = false;
             }
             break;
         }
 
-        if (header.IndexOf("\"Page_MonthlyCampaignDisplay\"") != -1) {
-            @mainUILayer = uiLayer;
-            if (totdRefreshNeeded) {  // ML page needs refresh upon first display
-                RefreshPage(app, uiLayer);
+        if (header.IndexOf('"Page_MonthlyCampaignDisplay"') != -1) {
+            @mainUILayer = Layer;
+            if (totdRefreshNeeded) {
+                RefreshPage(App, Layer);
                 totdRefreshNeeded = false;
             }
             break;
@@ -175,7 +172,7 @@ void Render() {
     string[]@ infos = mapRankingsFrame.DataAttributeGet(PATCHED_DATA_ATTR_NAME).Split(',');
     if (false
         or infos.Length != NB_INFOS_EXPECTED
-        or infos[0] == ""
+        or infos[0].Length == 0
     ) {
         return;
     }
@@ -405,41 +402,45 @@ int PatchCampaignLayer(CGameUILayer@ uiLayer) {
 }
 
 // returns index of patch if success, -1 otherwise
-int PatchLayer(CGameUILayer@ uiLayer, const string&in mapInfoName) {
+int PatchLayer(CGameUILayer@ Layer, const string&in mapInfoName) {
     // we check that the layer is not already patched
-    if (uiLayer.ManialinkPageUtf8.IndexOf(PATCHED_DATA_ATTR_NAME) != -1) {
+    if (Layer.ManialinkPageUtf8.IndexOf(PATCHED_DATA_ATTR_NAME) != -1) {
         return -1;
     }
 
     // we patch the ML page to add our custom info as a data attribute of the frame_maprankings
     // used to be TMNext_MapRankings::UpdateMapRanking
-    int index = uiLayer.ManialinkPageUtf8.IndexOf("Trackmania_MapRankings::UpdateMapRanking");
+    int index = Layer.ManialinkPageUtf8.IndexOf("Trackmania_MapRankings::UpdateMapRanking");
     if (index == -1) {
         return -1;
     }
 
-    uiLayer.ManialinkPageUtf8 =
-        uiLayer.ManialinkPageUtf8.SubStr(0, index)
-        + "_State.Controls.Frame_MapRankings.DataAttributeSet(\"" + PATCHED_DATA_ATTR_NAME
-        + "\",\"\"^" + mapInfoName + ".Uid^\",\"^" + mapInfoName + ".AuthorTime^\",\"^"
-        + mapInfoName + ".GoldTime^\",\"^" + mapInfoName + ".SilverTime^\",\"^" + mapInfoName+".BronzeTime);\n"
-        + uiLayer.ManialinkPageUtf8.SubStr(index, uiLayer.ManialinkPageUtf8.Length - index)
+    Layer.ManialinkPageUtf8 =
+        Layer.ManialinkPageUtf8.SubStr(0, index)
+        + '_State.Controls.Frame_MapRankings.DataAttributeSet("'
+        + PATCHED_DATA_ATTR_NAME + '",""^'
+        + mapInfoName + '.Uid^","^'
+        + mapInfoName + '.AuthorTime^","^'
+        + mapInfoName + '.GoldTime^","^'
+        + mapInfoName + '.SilverTime^","^'
+        + mapInfoName + ".BronzeTime);\n"
+        + Layer.ManialinkPageUtf8.SubStr(index, Layer.ManialinkPageUtf8.Length - index)
     ;
 
     return index;
 }
 
-int PatchTotdLayer(CGameUILayer@ uiLayer) {
-    return PatchLayer(uiLayer, "_DailyMap.Map");
+int PatchTotdLayer(CGameUILayer@ Layer) {
+    return PatchLayer(Layer, "_DailyMap.Map");
 }
 
 // Triggers refresh of the ML page. If we don't do this, the page only loads properly on the second render ILOVEMANIALINKPAGES
-void RefreshPage(CTrackMania@ app, CGameUILayer@ uiLayer) {
+void RefreshPage(CTrackMania@ App, CGameUILayer@ Layer) {
     MwFastBuffer<wstring> Data;
     Data.Add("Router_EnteringRoute");
-    app.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(@uiLayer, "Router_AddPendingEvent", Data);
+    App.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(Layer, "Router_AddPendingEvent", Data);
 }
 
-int UnFormatTime(const string&in formatedString) {
-    return Time::ParseRelativeTime(formatedString);
+int UnFormatTime(const string&in formattedString) {
+    return Time::ParseRelativeTime(formattedString);
 }
