@@ -64,8 +64,8 @@ void DrawMedal(
             vec4()
         ));
         nvg::Fill();
-        nvg::ClosePath();
         nvg::SkewX(-SKEW_ANGLE);
+        nvg::ClosePath();
     }
 
     nvg::BeginPath();
