@@ -6,12 +6,17 @@ enum MapType {
 
 string FormatTime(const string&in timeString) {
     switch (mapType) {
-        case MapType::Race:
-            return Time::Format(Text::ParseInt(timeString));
+        case MapType::Race: {
+            const int t = Text::ParseInt(timeString);
+            return (t < 600000 ? "0" : "") + Time::Format(t);
+        }
+
         case MapType::Stunt:
             return timeString + " POINTS";
+
         case MapType::Platform:
             return timeString + " RESPAWNS";
+
         default:
             return timeString;
     }
