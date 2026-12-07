@@ -54,9 +54,10 @@ void DrawMedal(
 
     if (background) {
         nvg::BeginPath();
+        nvg::SkewX(SKEW_ANGLE);
         nvg::FillPaint(nvg::BoxGradient(
             vec2(),
-            bounds * 1.02f,
+            bounds * 1.03f,
             30.0f,
             50.0f,
             vec4(vec3(), 0.7f),
@@ -64,6 +65,7 @@ void DrawMedal(
         ));
         nvg::Fill();
         nvg::ClosePath();
+        nvg::SkewX(-SKEW_ANGLE);
     }
 
     nvg::BeginPath();
