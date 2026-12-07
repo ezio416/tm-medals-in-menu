@@ -13,6 +13,7 @@ vec2                  coords;
 vec2                  coordsDelta;
 int                   fontSize;
 int                   fontSizeDelta;
+MwFastBuffer<wstring> layerRefreshData;
 MapType               mapType               = MapType::Race;
 float                 medalPadding;
 float                 medalSize;
@@ -23,7 +24,6 @@ float                 spacing;
 float                 textHeight;
 float                 textWidth;
 bool                  totdRefreshNeeded     = true;
-MwFastBuffer<wstring> layerRefreshData;
 
 void Main() {
     layerRefreshData.Add("Router_EnteringRoute");
