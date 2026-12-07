@@ -211,7 +211,6 @@ void Render() {
     // if no time is set, we draw a translucid background behind the medals for better reading
     const bool noTime = timeStr.Length == 0;
 
-    // setting next medal
     int nextMedal = -1;  // -1 = unset, 0 = bronze, 1 = silver, 2 = gold, 3 = AT, 10 = all
     auto nextMedalFrame = cast<CGameManialinkFrame>(medalFrame.GetFirstChild("trackmania-map-rankings_frame-next-medal"));
     if (!noTime) {
@@ -221,11 +220,14 @@ void Render() {
             nextMedal = string("BSGN").IndexOf(nextMedalString);
 
         } else {
-            nextMedal = UnFormatTime(timeStr) <= Text::ParseInt(infos[2]) ? 10 : 3;
+            if (mapType == MapType::Stunt) {
+                nextMedal = UnFormatTime(timeStr) >= Text::ParseInt(infos[2]) ? 10 : 3;
+            } else {
+                nextMedal = UnFormatTime(timeStr) <= Text::ParseInt(infos[2]) ? 10 : 3;
+            }
         }
     }
 
-    // next medal for AT
     if (nextMedal == 3) {
         if (nextMedalForAuthor) {
             nextMedalFrame.Visible = true;
@@ -239,7 +241,6 @@ void Render() {
         }
     }
 
-    // select medals to draw
     int[] medals;
     const bool[] medalsToShow = { showBronze, showSilver, showGold, showAuthor };
     for (int i = 3; i >= 0; i--) {
