@@ -4,9 +4,10 @@
 ![](https://img.shields.io/badge/Game-TM-blue)
 
 # Medals in Menu
-- displays author, gold, silver, and bronze medal times/scores in the main menu
+
+- display author, gold, silver, and bronze medal times/scores in the main menu
 - show a delta in the "Next Medal" display to show how far you are from the next medal
-- force-enables the "Next Medal" display for author medal (and bronze medal for unplayed maps)
+- force-enable the "Next Medal" display for author medal (and bronze medal for unplayed maps)
 - works for race, stunt, and platform maps
 
 ![](images/medals-in-menu.jpg)
