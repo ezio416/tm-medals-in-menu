@@ -178,15 +178,21 @@ int PatchLayer(CGameUILayer@ Layer, const string&in mapInfoName) {
         return -1;
     }
 
+    const string name = mapInfoName.Length > 0 ? mapInfoName : "MapData";
+
     Layer.ManialinkPageUtf8 = Layer.ManialinkPageUtf8.SubStr(0, index)
+        + (mapInfoName.Length == 0
+            ? "declare LibCampaignStruct_K_Map MapData = _State.MapList.get(MapUid, LibCampaignStruct_K_Map {});\n\t"
+            : ""
+        )
         + '_State.Controls.Frame_MapRankings.DataAttributeSet(\n\t\t"'
         + DATA_ATTR_NAME + '",\n\t\t"" ^ '
-        + mapInfoName + '.Uid ^ "," ^ '
-        + mapInfoName + '.Type ^ "," ^ '
-        + mapInfoName + '.AuthorTime ^ "," ^ '
-        + mapInfoName + '.GoldTime ^ "," ^ '
-        + mapInfoName + '.SilverTime ^ "," ^ '
-        + mapInfoName + ".BronzeTime\n\t);\n\n\t"
+        + name + '.Uid ^ "," ^ '
+        + name + '.Type ^ "," ^ '
+        + name + '.AuthorTime ^ "," ^ '
+        + name + '.GoldTime ^ "," ^ '
+        + name + '.SilverTime ^ "," ^ '
+        + name + ".BronzeTime\n\t);\n\n\t"
         + Layer.ManialinkPageUtf8.SubStr(index, Layer.ManialinkPageUtf8.Length - index)
     ;
 
@@ -204,7 +210,7 @@ void PatchLayersAsync() {
         yield();
     }
 
-    const uint TO_PATCH = 3;
+    const uint TO_PATCH = 4;
     uint patched = 0;
 
     int start, end;
@@ -275,6 +281,19 @@ void PatchLayersAsync() {
                     break;
                 default:
                     print("patched totd layer");
+                    patched++;
+            }
+
+        } else if (pageName.Contains("Page_RoomMapListDisplay")) {
+            switch (PatchLayer(Layer, "")) {
+                case -2:
+                    trace("room layer already patched");
+                    break;
+                case -1:
+                    warn("failed patching room layer");
+                    break;
+                default:
+                    print("patched room layer");
                     patched++;
             }
         }

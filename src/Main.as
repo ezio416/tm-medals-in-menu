@@ -20,6 +20,7 @@ nvg::Font             g_nvgFont;
 nvg::Texture@[]       g_nvgMedals;
 bool                  g_refreshCampaign     = true;
 bool                  g_refreshLiveCampaign = true;
+bool                  g_refreshRoom         = true;
 bool                  g_refreshTotd         = true;
 vec2                  g_screenSize;
 float                 g_spacing;
@@ -123,6 +124,16 @@ void Render() {
             if (g_refreshTotd) {
                 g_refreshTotd = false;
                 warn("refreshing totd page");
+                RefreshLayer(Layer);
+            }
+
+            @CampaignDisplay = Layer;
+            break;
+
+        } else if (pageName.Contains("Page_RoomMapListDisplay")) {
+            if (g_refreshRoom) {
+                g_refreshRoom = false;
+                warn("refreshing room page");
                 RefreshLayer(Layer);
             }
 
