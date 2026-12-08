@@ -8,27 +8,25 @@ const int    NB_INFOS        = 6;
 const float  SKEW_ANGLE      = -0.21f;
 const float  STANDARD_RATIO  = 16.0f / 9.0f;
 
-bool                  g_campaignRefreshNeeded = true;
 vec2                  g_coords;
 vec2                  g_coordsDeltaRace;
 vec2                  g_coordsDeltaStuntPlatform;
 int                   g_fontSize;
 int                   g_fontSizeDelta;
-MwFastBuffer<wstring> g_layerRefreshData;
-MapType               g_mapType               = MapType::Race;
+MapType               g_mapType             = MapType::Race;
 float                 g_medalPadding;
 float                 g_medalSize;
 nvg::Font             g_nvgFont;
 nvg::Texture@[]       g_nvgMedals;
+bool                  g_refreshCampaign     = true;
+bool                  g_refreshLiveCampaign = true;
+bool                  g_refreshTotd         = true;
 vec2                  g_screenSize;
 float                 g_spacing;
 float                 g_textHeight;
 float                 g_textWidth;
-bool                  g_totdRefreshNeeded     = true;
 
 void Main() {
-    g_layerRefreshData.Add("Router_EnteringRoute");
-
     g_screenSize = Display::GetSize();
 
     SetValues();
@@ -48,7 +46,6 @@ void Render() {
 
     if (false
         or !enabled
-        or g_layerRefreshData.Length == 0
         or App.CurrentPlayground !is null
         or App.Editor !is null
         or App.RootMap !is null
@@ -103,32 +100,30 @@ void Render() {
             }
 
         } else if (pageName.Contains("Page_CampaignDisplay")) {
-            if (g_campaignRefreshNeeded) {
+            if (g_refreshCampaign) {
+                g_refreshCampaign = false;
                 warn("refreshing campaign page");
+                RefreshLayer(Layer);
+            }
 
-                App.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(
-                    Layer,
-                    "Router_AddPendingEvent",
-                    g_layerRefreshData
-                );
+            @CampaignDisplay = Layer;
+            break;
 
-                g_campaignRefreshNeeded = false;
+        } else if (pageName.Contains("Page_RoomCampaignDisplay")) {
+            if (g_refreshLiveCampaign) {
+                g_refreshLiveCampaign = false;
+                warn("refreshing live campaign page");
+                RefreshLayer(Layer);
             }
 
             @CampaignDisplay = Layer;
             break;
 
         } else if (pageName.Contains("Page_MonthlyCampaignDisplay")) {
-            if (g_totdRefreshNeeded) {
+            if (g_refreshTotd) {
+                g_refreshTotd = false;
                 warn("refreshing totd page");
-
-                App.MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(
-                    Layer,
-                    "Router_AddPendingEvent",
-                    g_layerRefreshData
-                );
-
-                g_totdRefreshNeeded = false;
+                RefreshLayer(Layer);
             }
 
             @CampaignDisplay = Layer;

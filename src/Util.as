@@ -204,6 +204,7 @@ void PatchLayersAsync() {
         yield();
     }
 
+    const uint TO_PATCH = 3;
     uint patched = 0;
 
     int start, end;
@@ -211,7 +212,7 @@ void PatchLayersAsync() {
     CGameUILayer@ Layer;
 
     for (uint i = 0; i < App.MenuManager.MenuCustom_CurrentManiaApp.UILayers.Length; i++) {
-        if (patched >= 2) {
+        if (patched >= TO_PATCH) {
             break;
         }
 
@@ -251,6 +252,19 @@ void PatchLayersAsync() {
                     patched++;
             }
 
+        } else if (pageName.Contains("Page_RoomCampaignDisplay")) {
+            switch (PatchLayer(Layer, "MapData")) {
+                case -2:
+                    trace("live campaign layer already patched");
+                    break;
+                case -1:
+                    warn("failed patching live campaign layer");
+                    break;
+                default:
+                    print("patched live campaign layer");
+                    patched++;
+            }
+
         } else if (pageName.Contains("Page_MonthlyCampaignDisplay")) {
             switch (PatchLayer(Layer, "_DailyMap.Map")) {
                 case -2:
@@ -266,9 +280,20 @@ void PatchLayersAsync() {
         }
     }
 
-    if (patched < 2) {
-        warn("patched " + patched + " layer(s), expected to do 2");
+    if (patched < TO_PATCH) {
+        warn("patched " + patched + " layer(s), expected to do " + TO_PATCH);
     }
+}
+
+void RefreshLayer(CGameUILayer@ Layer) {
+    MwFastBuffer<wstring> data;
+    data.Add("Router_EnteringRoute");
+
+    cast<CTrackMania>(GetApp()).MenuManager.MenuCustom_CurrentManiaApp.LayerCustomEvent(
+        Layer,
+        "Router_AddPendingEvent",
+        data
+    );
 }
 
 void SetValues() {
