@@ -1,13 +1,12 @@
-const vec2   COORDS           = vec2(620.0f, 183.0f);
-const vec2   DELTA_COORDS     = vec2(640.0f, 339.0f);
-const vec4   DELTA_TEXT_COLOR = vec4(0.85f, 0.03f, 0.18f, 1.0f);
-const string DATA_ATTR_NAME   = "MedalsInMenuData";
-const int    FONT_SIZE        = 35;
-const int    FONT_SIZE_DELTA  = 30;
-const float  MEDAL_PADDING    = 5.0f;
-const int    NB_INFOS         = 6;
-const float  SKEW_ANGLE       = -0.21f;
-const float  STANDARD_RATIO   = 16.0f / 9.0f;
+const vec2   COORDS          = vec2(620.0f, 183.0f);
+const vec2   DELTA_COORDS    = vec2(640.0f, 339.0f);
+const string DATA_ATTR_NAME  = "MedalsInMenuData";
+const int    FONT_SIZE       = 35;
+const int    FONT_SIZE_DELTA = 30;
+const float  MEDAL_PADDING   = 5.0f;
+const int    NB_INFOS        = 6;
+const float  SKEW_ANGLE      = -0.21f;
+const float  STANDARD_RATIO  = 16.0f / 9.0f;
 
 bool                  g_campaignRefreshNeeded = true;
 vec2                  g_coords;

@@ -39,7 +39,31 @@ void DrawDelta(const int time, const int nextMedalTime) {
         nvg::Text(vec2(3.0f), text);
         nvg::FontBlur(0.0f);
     }
-    nvg::FillColor(DELTA_TEXT_COLOR);
+    if (relativeDeltaColor) {
+        int d1 = 1;
+        int d2 = 5;
+        int d3 = 10;
+        int d4 = 50;
+        switch (g_mapType) {  // intentional fallthrough
+            case MapType::Stunt: d1 *= 10;  d2 *= 10;  d3 *= 10;  d4 *= 10;
+            case MapType::Race:  d1 *= 100; d2 *= 100; d3 *= 100; d4 *= 100;
+        }
+        vec3 col;
+        if (delta <= d1) {
+            col = deltaColor1;
+        } else if (delta <= d2) {
+            col = deltaColor2;
+        } else if (delta <= d3) {
+            col = deltaColor3;
+        } else if (delta <= d4) {
+            col = deltaColor4;
+        } else {
+            col = deltaColor5;
+        }
+        nvg::FillColor(vec4(col, 1.0f));
+    } else {
+        nvg::FillColor(vec4(deltaColor, 1.0f));
+    }
     nvg::Text(vec2(), text);
     nvg::ClosePath();
 }
