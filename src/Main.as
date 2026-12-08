@@ -20,6 +20,7 @@ nvg::Font             g_nvgFont;
 nvg::Texture@[]       g_nvgMedals;
 bool                  g_refreshCampaign     = true;
 bool                  g_refreshLiveCampaign = true;
+bool                  g_refreshLiveTotd     = true;
 bool                  g_refreshRoom         = true;
 bool                  g_refreshTotd         = true;
 vec2                  g_screenSize;
@@ -134,6 +135,16 @@ void Render() {
             if (g_refreshRoom) {
                 g_refreshRoom = false;
                 warn("refreshing room page");
+                RefreshLayer(Layer);
+            }
+
+            @CampaignDisplay = Layer;
+            break;
+
+        } else if (pageName.Contains("Page_TOTDChannelDisplay")) {
+            if (g_refreshLiveTotd) {
+                g_refreshLiveTotd = false;
+                warn("refreshing live totd page");
                 RefreshLayer(Layer);
             }
 
